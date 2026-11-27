@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// The below three functions all operate the .viewer modular image viewer class.
+// The below four functions all operate the .viewer modular image viewer class.
 // [Start .viewer Block]
 
 // This function defines the actions of the event listener for .viewer
@@ -131,6 +131,22 @@ function listenViewer(event) {
 		event.target.matches(".close-viewer") ||
 		!event.target.closest("img")
 	) { closeViewer(); }
+}
+
+function openViewer(src, alt = "Preview") {
+	// Insert the viewerTemplate into the top of the body element
+	document.body.insertAdjacentHTML(
+		"afterbegin", `<div class="viewer" id="active-viewer">
+			<button class="close-viewer" id="close-viewer">X</button>
+			<img src="${src}" alt="${alt}">
+			</div>`
+	);
+
+	// Add the event listener for closing the viewer after a slight delay to resolve double-clicks
+	setTimeout(() => {
+		document.addEventListener("click", listenViewer, false);
+	}, 100);
+
 }
 
 // Call this function with an onclick="viewHandler(event)"
@@ -160,22 +176,7 @@ function viewHandler(event) { // eslint-disable-line no-unused-vars
 		}
 		alt = clickedElement.getAttribute("alt");
 
-		// 4. USe the below to alter the path of the src, if needed
-		// let srcParts = ogSrc.split('-');
-		// let newSrc = srcParts[0] + '-full.jpeg';
-
-		// 5. Insert the viewerTemplate into the top of the body element
-		document.body.insertAdjacentHTML(
-			"afterbegin", `<div class="viewer" id="active-viewer">
-            <button class="close-viewer" id="close-viewer">X</button>
-            <img src="${src}" alt="${alt}">
-            </div>`
-		);
-
-		// Add the event listener for closing the viewer after a slight delay
-		setTimeout(() => {
-			document.addEventListener("click", listenViewer, false);
-		}, 100);
+		openViewer(src, alt);
 	}
 }
 

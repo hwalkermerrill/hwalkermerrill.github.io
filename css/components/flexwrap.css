@@ -79,6 +79,12 @@
 		flex-direction: column;
 		justify-content: center;
 		align-items: center;
+		border: 12px solid transparent;
+		border-radius: var(--radius-md);
+		border-width: 6px;
+		border-image: var(--wood-neutral) 1;
+		padding: 1%;
+		margin: 1%;
 	}
 }
 

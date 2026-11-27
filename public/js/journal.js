@@ -40,6 +40,7 @@ function initSessionRecapSwitcher() {
 			images.forEach(imgData => {
 				const figure = document.createElement("figure");
 				figure.className = `u-text-center ${imgData.tall ? "tooTall" : "wide"}`;
+				figure.setAttribute("onclick", "viewHandler(event)");
 				const picture = document.createElement("picture");
 
 				const source = document.createElement("source");

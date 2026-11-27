@@ -17,7 +17,8 @@
 		<% } %> -->
 
 		<% if (latestRecap.mainImage) { %>
-		<figure class="u-text-center <%= latestRecap.mainImage.is_tall ? 'tooTall' : 'wide' %>">
+		<figure class="u-text-center <%= latestRecap.mainImage.is_tall ? 'tooTall' : 'wide' %>"
+			onclick="viewHandler(event)">
 			<picture>
 				<source srcset="<%= latestRecap.mainImage.image_url %>" type="image/webp">
 				<img class="pointer" src="/images/core/unknown.png" alt="<%= latestRecap.mainImage.alt %>" loading="lazy">

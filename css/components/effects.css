@@ -85,8 +85,10 @@
 	z-index: 10;
 	position: fixed;
 	inset: 0;
-	display: grid;
-	grid-template-rows: 20px auto;
+	/* display: grid; */
+	/* grid-template-rows: 20px auto; */
+	display: flex;
+	flex-direction: column;
 	background: rgba(0, 0, 0, 0.75);
 	color: var(--color-accent);
 	justify-content: center;
@@ -104,9 +106,12 @@
 		text-align: right;
 	}
 	img {
-		max-height: 100%;
-		max-width: 100%;
-		grid-row: 2;
+		max-width: calc(100vw - 8rem);
+		max-height: calc(100vh - 8rem);
+		/* grid-row: 2; */
+		height: auto;
+		width: auto;
+		object-fit: contain;
 	}
 }
 
