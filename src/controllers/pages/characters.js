@@ -57,6 +57,7 @@ function extractGalleryImages(gallery) {
 
 function computeClassString(classes = []) {
 	if (!classes.length) return null;
+	// console.log("Classes:", JSON.stringify(classes, null, 2)); // Identify repetition issue in sql join
 
 	return classes
 		.map(c => {

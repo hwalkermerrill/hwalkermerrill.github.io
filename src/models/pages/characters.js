@@ -207,7 +207,7 @@ const SOCIAL_GROUP_BY = (type) => {
 // Helpers - SELECT
 const SELECT_GALLERY_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
 			'gallery_id', g.id,
       'image_url', g.image_url,
       'alt', g.alt,
@@ -221,7 +221,7 @@ const SELECT_GALLERY_AGG = `
 
 const SELECT_TITLES_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
 			'title_row_id', t.id,
       'title_id', t.title_id,
       'title_name', ti.title_name,
@@ -237,7 +237,7 @@ const SELECT_TITLES_AGG = `
 
 const SELECT_CLASSES_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'class_id', cls.class_id,
 			'class_name', c.class_name,
       'class_level', cls.class_level,
@@ -249,7 +249,7 @@ const SELECT_CLASSES_AGG = `
 
 const SELECT_SCARS_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
 			'scar_id', sc.id,
       'scar_cause', sc.scar_cause,
       'scar_description', sc.scar_description,
@@ -260,7 +260,7 @@ const SELECT_SCARS_AGG = `
 
 const SELECT_ACHIEVEMENTS_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'achievement_id', ach.achievement_id,
 			'achievement_name', a.achievement_name,
       'is_killing_blow', ach.is_killing_blow
@@ -269,16 +269,16 @@ const SELECT_ACHIEVEMENTS_AGG = `
 `;
 
 const SELECT_QUESTS_AGG = `
-  json_agg(q.quest_id) FILTER (WHERE q.quest_id IS NOT NULL) AS quests
+  json_agg(DISTINCT q.quest_id) FILTER (WHERE q.quest_id IS NOT NULL) AS quests
 `;
 
 const SELECT_LANGUAGES_AGG = `
-  json_agg(lang.language_id) FILTER (WHERE lang.language_id IS NOT NULL) AS languages
+  json_agg(DISTINCT lang.language_id) FILTER (WHERE lang.language_id IS NOT NULL) AS languages
 `;
 
 const SELECT_RELIGIONS_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'religion_id', rel.religion_id,
 			'religion_name', r.religion_name,
       'notes', rel.notes,
@@ -289,7 +289,7 @@ const SELECT_RELIGIONS_AGG = `
 
 const SELECT_CAMPAIGN_TRAIT_OBJECT = `
   jsonb_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'trait_name', ct.trait_name,
       'description', ct.description
     )
@@ -300,7 +300,7 @@ const SELECT_CAMPAIGN_TRAIT_OBJECT = `
 
 const SELECT_ATTITUDE_OBJECT = `
   jsonb_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'attitude_id', att.attitude_id,
       'favored_pc', att.favored_pc,
       'allies', att.allies,
@@ -326,7 +326,7 @@ const SELECT_ATTITUDE_OBJECT = `
 
 const SELECT_ATTRIBUTES_OBJECT = `
   jsonb_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'strength', attr.strength,
       'dexterity', attr.dexterity,
       'constitution', attr.constitution,
@@ -340,7 +340,7 @@ const SELECT_ATTRIBUTES_OBJECT = `
 
 const SELECT_STATS_OBJECT = `
   jsonb_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'main_ac', stat.main_ac,
       'flat_ac', stat.flat_ac,
       'touch_ac', stat.touch_ac,
@@ -353,7 +353,7 @@ const SELECT_STATS_OBJECT = `
 
 const SELECT_SKILLS_OBJECT = `
   jsonb_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'initiative', skill.initiative,
       'perception', skill.perception,
       'sense_motive', skill.sense_motive,
@@ -371,7 +371,7 @@ const SELECT_SKILLS_OBJECT = `
 
 const SELECT_SPEEDS_AGG = `
   json_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'speed_id', spd.speed_id,
       'speed_value', spd.speed_value,
       'speed_name', s.speed_name
@@ -381,7 +381,7 @@ const SELECT_SPEEDS_AGG = `
 
 const SELECT_MERCHANT_AGG = `
   jsonb_agg(
-    jsonb_build_object(
+    DISTINCT jsonb_build_object(
       'merchant_id', m.id,
       'merchant_type', md.merchant_type,
       'shop_name', md.shop_name,

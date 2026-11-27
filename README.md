@@ -126,6 +126,7 @@ A great deal of content needs to be created for this newest campaign.
 
 ## Current Minor Bugs or Visual Errors
 
+- DISTINCT hides occasional multiple aggregate queries in character model - refactor to resolve will improve performance
 - Link validator overly cumbersome, does not allow most foreign links. Needs revision.
 - Database data for tribes does not match hardcoded home data exactly. Minor corrections in wording need to be addressed.
 - Remove development objects from production.
