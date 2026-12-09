@@ -86,7 +86,7 @@ footer {
 }
 
 @media (max-width: 45rem) {
-	header .slogan {
+	header .slogan h1 {
 		display: none;
 	}
 }

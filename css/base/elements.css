@@ -127,8 +127,8 @@ textarea {
 .skip-to-content a {
 	position: absolute;
 	top: -40px;
-	background-color: var(--secondary-color);
-	color: var(--text-light);
+	background-color: transparent;
+	color: transparent;
 }
 
 .skip-to-content a:focus {
