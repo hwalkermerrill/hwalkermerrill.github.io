@@ -12,6 +12,11 @@
 	box-shadow: none;
 }
 
+/* No underline*/
+.u-no-decorate {
+	text-decoration: none;
+}
+
 /* Clearfix */
 .clearfix::after {
 	content: "";

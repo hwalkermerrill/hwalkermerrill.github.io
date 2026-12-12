@@ -95,6 +95,49 @@ section aside {
 	color: var(--color-disabled);
 }
 
+/* Description Lists */
+dl {
+	display: grid;
+	padding: var(--spacing-md);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	grid-template-columns: max-content 1fr;
+	gap: var(--spacing-sm) var(--spacing-md);
+	margin-block: var(--spacing-md);
+}
+
+dt {
+	color: var(--color-accent);
+}
+
+/* Table Data */
+table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: var(--radius-md);
+	margin-block: var(--spacing-md);
+	background: var(--color-surface);
+	font-family: var(--font-family-mono);
+
+	th,
+	td {
+		padding: var(--spacing-sm) var(--spacing-md);
+		text-align: left;
+	}
+
+	thead {
+		border-bottom: 2px solid var(--color-accent);
+	}
+
+	tbody tr {
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	tbody tr:last-child {
+		border-bottom: none;
+	}
+}
+
 /* row */
 .row {
 	display: block;
