@@ -4,7 +4,7 @@ import { requireLogin, requireRole, requirePermission } from "../middleware/auth
 import { registrationValidation, loginValidation, updateAccountValidation, contactValidation, resetRequestValidation, resetPasswordValidation } from "../middleware/validation/forms.js";
 import { keepAwakePage } from "../middleware/keepAwake.js"
 import builderSubRouter from "./builderRoutes.js";
-import { creationPage, rulesPage, testErrorPage, testUnexpectedError, testNotLoggedInError, testForbiddenError } from "./index.js";
+import { creationPage, rulesPage, healthCheck, testErrorPage, testUnexpectedError, testNotLoggedInError, testForbiddenError } from "./index.js";
 import { homePage } from "./pages/home.js";
 import { journalPage } from "./pages/journal.js";
 import { mapPage, setMainMap } from "./pages/maps.js";
@@ -70,6 +70,7 @@ router.use([
 	"/logs",
 	"/quests"
 ], keepAwakePage);
+router.get("/api/ping", healthCheck);
 
 // Routes.get
 router.get("/", homePage);

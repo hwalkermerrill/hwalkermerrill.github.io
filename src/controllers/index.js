@@ -20,6 +20,13 @@ const rulesPage = (req, res) => {
 	res.render("pages/rules/rules", { title: "House Rules, Rulings, Explanations, and Guidelines" });
 }
 
+// Internal Status Routes
+const healthCheck = (req, res) => {
+	res.status(200).json({
+		status: "ok"
+	});
+}
+
 // Development test routes
 const testErrorPage = (req, res, next) => {
 	const err = new Error("This is a test error");
@@ -45,4 +52,4 @@ const testForbiddenError = (req, res, next) => {
 	next(err);
 }
 
-export { creationPage, rulesPage, testErrorPage, testUnexpectedError, testNotLoggedInError, testForbiddenError };
+export { creationPage, rulesPage, healthCheck, testErrorPage, testUnexpectedError, testNotLoggedInError, testForbiddenError };

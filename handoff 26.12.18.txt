@@ -1,0 +1,557 @@
+Project Handoff: Pathfinder Senior Project, Companion Character Builder
+1. Project Overview
+I am developing a full-stack tabletop RPG campaign management website called Pathfinder Tabletop RPG Senior Project.
+The application supports my ongoing Pathfinder First Edition tabletop campaign, currently Wrath of the Righteous.
+The website is both an academic senior project and an actively used campaign management application.
+Technology stack
+Backend: Node.js and Express
+Database: PostgreSQL
+Database access: SQL queries through the pg library
+Templating: EJS
+Frontend: HTML, CSS, and vanilla JavaScript
+Authentication: Session-based authentication
+Authorization: Role-based permissions
+CSS: Custom layered CSS using design tokens, variables, and Lightning CSS
+Architecture: Separation of routes, controllers, models, views, and utilities
+The project is mobile-first, although it must work well on desktop.
+It is important to preserve the existing architectural conventions rather than introducing new frameworks or restructuring working components unnecessarily.
+2. Current Project Status
+The application already contains substantial functionality, including:
+Campaign management
+Player and GM accounts
+Character display pages
+Character management interfaces
+Item and map management
+Session logs
+Quest management
+Player notes
+Image galleries
+Character relationships
+Character mechanics
+Various associated database records
+The largest remaining incomplete feature is the collection of character builder forms.
+There are four major character types:
+Player Characters (PCs)
+Companions
+NPCs
+Factions
+The PC builder was developed first because it was the most complex and urgently needed implementation.
+It now serves as our reference architecture for the remaining character builders.
+Confirmed completed
+PC Builder
+The PC builder is functionally complete.
+I have personally verified that:
+Character information displays correctly.
+Existing information loads into edit forms.
+New records can be created.
+Existing records can be edited.
+Database changes persist.
+Associated character information is accessible.
+Form submission works correctly.
+Do not reopen previously resolved issues without evidence of a regression.
+Image URL validation
+The existing image URL validator has been corrected and tested.
+It supports conventional image URLs, including supported image extensions and appropriate URL parameters.
+This should be considered working.
+Modal image viewer
+Previous CSS sizing problems were resolved.
+Tall and wide images now display correctly within the modal viewer.
+Session recap
+A bug involving dynamically generated images losing their modal viewer event handlers was corrected.
+Character mechanics and related functionality
+We previously resolved issues involving:
+Character alignment handling
+Gender selection
+Character class duplication
+Campaign traits
+Character data persistence
+Character mechanics saving and loading
+These should be treated as completed unless testing demonstrates otherwise.
+3. Our Immediate Goal: Companion Builder
+The next task is to complete the companion character builder forms.
+The companion builder needs to follow the established PC builder architecture as closely as practical.
+Importantly, substantial backend work already exists.
+Existing infrastructure
+The pcBuilder.js controller handles PC and companion functionality.
+The associated character form models already contain functionality for both character types.
+The routing system uses builderRoutes.js.
+There is also an existing shared playerList.ejs page for viewing and managing PCs and companions.
+We do not need to rebuild these systems from scratch.
+Our primary missing component is the companion EJS builder interface.
+However, controller, model, or route changes may be necessary if the companion forms expose functionality that has not yet been fully integrated.
+Before making changes, inspect the current implementation.
+4. Existing PC Builder Architecture
+The PC builder's primary template is:
+views/
+  characters/
+    pc/
+      form.ejs
+It uses several adjacent EJS partials:
+form.ejs
+_tabs.ejs
+_main.ejs
+_social.ejs
+_character.ejs
+_mechanics.ejs
+_background.ejs
+The specific names and current contents should be verified against freshly uploaded files.
+Important design decisions
+One form per tab
+The PC builder uses separate forms for its tabs.
+Each form submits its associated data without requiring the entire character to be resubmitted.
+Controller-managed tabs
+The controller passes an activeTab value to the template.
+A typical render includes:
+activeTab: req.query.tab || "main"
+The user should return to the appropriate tab after submitting changes.
+Create and edit modes
+The builder uses formMode to distinguish creation from editing.
+For example:
+formMode: "create"
+ 
+or:
+formMode: "edit"
+Existing companion render functions
+The shared controller already contains:
+showCreateCompanionForm()
+showEditCompanionForm()
+These render:
+res.render("characters/companion/form", {
+  // ...
+});
+The create form provides:
+companion: null
+The edit form provides the retrieved companion object.
+The companion form should respect these existing contracts.
+Do not introduce new render variables without inspecting and understanding the existing data flow.
+5. Companion Builder Requirements
+The goal is functional parity with the PC builder where appropriate.
+However, companions are not identical to PCs.
+We must first compare their database schemas and determine which fields and associated tables differ.
+Shared functionality to investigate
+Potentially reusable areas include:
+Basic character information
+Campaign association
+Character ownership
+Character classes
+Archetypes
+Titles
+Achievements
+Scars
+Gallery images
+Character mechanics
+Social information
+Background information
+These are candidate areas for reuse, not a requirement to duplicate every PC field.
+Companion-specific differences
+We must identify differences in:
+Database columns
+Associated tables
+Required fields
+Optional fields
+Ownership behavior
+Permission checks
+Form submission
+Display logic
+Do not simply perform a global replacement of pc with companion.
+Instead, compare the PC implementation with the companion schema.
+Reuse identical functionality.
+Adapt functionality where necessary.
+Exclude anything that does not belong to companions.
+Completion criteria
+The companion builder should support:
+Creating a companion.
+Editing an existing companion.
+Loading existing values into the correct form fields.
+Saving changes without destroying unrelated data.
+Managing associated records.
+Managing gallery images.
+Enforcing proper permissions.
+Returning users to the appropriate form tab.
+Displaying updated information correctly.
+Deleting companions through the existing authorized workflow.
+The final implementation must be tested for database persistence.
+6. Development Conventions
+These conventions were established during PC builder development and should continue.
+A. Correctness over speed
+This is the highest priority.
+I would rather take longer to implement a feature correctly than make assumptions that require substantial debugging afterward.
+Before recommending modifications:
+Inspect the relevant existing code.
+Identify the actual data structures.
+Determine the relevant dependencies.
+Compare reasonable implementation alternatives.
+Recommend the most appropriate solution.
+Explain any important assumptions.
+State confidence when uncertainty remains.
+Don't invent model functions, variables, routes, or database columns.
+B. Work incrementally
+Do not jump ahead.
+If we're implementing the companion Main tab, focus on that tab.
+Do not simultaneously redesign CSS, refactor unrelated scripts, or begin implementing dashboard features.
+We will address each component systematically.
+C. Preserve existing functionality
+Avoid changes that could break the working PC builder.
+The two builders share controller and model functionality.
+Any changes to common helpers must preserve compatibility with both.
+Whenever possible, adapt the new companion views to existing functioning contracts.
+D. Avoid unnecessary abstractions
+Reusing code is desirable.
+However, creating large generic systems for minor amounts of duplication can create unnecessary complexity.
+Prefer simple, understandable helpers.
+Don't introduce a universal character building framework unless there's a demonstrable advantage.
+E. Maintain separation of responsibilities
+Our general architectural pattern is:
+Models
+SQL queries
+Database writes
+Data normalization
+Data sanitization
+Controllers
+Authentication and authorization
+Request handling
+Validation and user feedback
+Calling models
+Rendering templates
+Redirecting users
+Views
+EJS rendering
+Form structure
+Field naming
+Presentation
+Frontend JavaScript
+Dynamic form interactions
+Adding and removing interface rows
+Event handling
+Client-side usability
+Where validation is shared between layers, inspect the established pattern rather than duplicating rules inconsistently.
+7. EJS and Frontend Conventions
+Reuse existing classes
+The website uses a substantial existing CSS system.
+Do not introduce unnecessary new classes when existing selectors or utilities already handle the required functionality.
+For example, if elements can be styled using:
+.builder-header figure
+an additional figure-specific class may be unnecessary.
+Use existing form conventions
+Preserve existing:
+Button classes
+Form classes
+Fieldset structures
+Labels
+Spacing utilities
+Table structures
+Error messages
+Navigation conventions
+EJS escaping
+Use appropriate EJS escaping based on the content being rendered.
+Generally:
+<%= value %>
+for escaped output.
+Only use unescaped output when the content has been appropriately sanitized and the application intentionally supports HTML.
+Maintain mobile usability
+The website is mobile-first.
+Avoid unnecessarily increasing vertical scrolling.
+Avoid introducing wide layouts that cannot be used comfortably on mobile devices.
+Dynamic form elements
+Some builder fields support multiple associated entries.
+Existing JavaScript may dynamically add or remove rows.
+New companion forms should reuse these scripts where appropriate rather than duplicating functionality.
+8. Database Considerations
+Our application uses PostgreSQL with numerous normalized character-related tables.
+Character data is not necessarily stored in a single table.
+For example, the existing character display model uses associations for:
+Social data
+Galleries
+Titles
+Classes
+Achievements
+Scars
+Attitudes
+Quests
+Languages
+The applicable associations differ by character type.
+An older version of the character display model demonstrating these patterns is already attached to the notebook as characters 1.
+This is useful reference material, but it is not authoritative for the current local implementation.
+Important warning
+We previously encountered duplicate records caused by SQL queries joining multiple one-to-many relationships before aggregation.
+The immediate issue was addressed.
+Do not reintroduce this problem when modifying shared character queries.
+A broader SQL refactor was considered but deliberately deferred.
+Unless current queries are failing, this should remain outside our immediate scope.
+9. Permission and Ownership Requirements
+The application uses role-based permissions.
+Relevant roles include:
+gm_admin
+moderator
+Ordinary player access is also supported.
+The precise permission rules must be checked against the latest controller and permission utilities.
+Companion ownership
+Companions have associated player ownership information.
+We need to preserve the established ownership and editing rules.
+In particular:
+Players should not be able to edit unrelated characters without authorization.
+GM permissions should follow existing application rules.
+Campaign boundaries must be respected.
+Editing and deleting companions must enforce permissions server-side.
+Do not rely on hiding buttons in EJS as the only permission enforcement mechanism.
+10. Current Development Roadmap
+We established the following priorities.
+Priority 1: Companion Builder
+Current task.
+Complete companion forms using the functioning PC builder as the reference.
+Priority 2: Party Statistics Dashboard
+After companion support is complete, improve the player and GM dashboards.
+This is not intended to be a full combat management system.
+Proposed functionality
+Display a table of active PCs and companions containing relevant statistics:
+Character name
+Level
+HP
+AC
+Saving throws
+Initiative
+Perception
+Combat modifiers
+Other useful existing mechanical statistics
+Also provide access to:
+Languages known
+Religions observed
+Interactive rolling
+Provide clickable dice rolls for selected character statistics.
+For example, clicking Perception should:
+Roll a d20 for each visible character.
+Add the appropriate modifier.
+Display the die result and total.
+Initiative tracking
+Provide:
+Roll Initiative
+Manual initiative entry
+Sort Initiative
+Reset Initiative
+This is intended to be a lightweight local interface.
+It should not initially require persistent combat state or a new database subsystem.
+Dashboard permissions
+GM Admin
+Sees all active PCs and companions in the selected campaign.
+Ordinary Player
+Sees only active PCs and companions owned by that user.
+Filtering must occur server-side.
+The dashboard should use a dedicated data-retrieval model or helper where appropriate, with reusable EJS presentation.
+Priority 3: NPC Builder
+Complete the NPC builder after the dashboard.
+Reuse established character builder patterns while respecting NPC-specific data structures.
+Priority 4: Faction Builder
+Implement faction creation and editing after NPC functionality.
+Priority 5: Gallery Preview Buttons
+This feature was planned but never implemented.
+The intention is to add reusable Preview buttons beside gallery URL inputs.
+Requirements:
+Work for existing gallery rows.
+Work for newly added gallery rows.
+Preview images without saving.
+Use the existing modal viewer.
+Respect image URL validation.
+Avoid showing broken images.
+The existing global viewHandler(event) functionality should remain compatible.
+We previously discussed introducing a reusable viewer-opening function.
+No implementation was confirmed.
+Priority 6: Builder Header Images
+Display the main gallery image beside builder page headings.
+This feature was postponed.
+The data mapping and CSS were not completed.
+It should remain lower priority than core builder functionality.
+11. Schedule and Priorities
+I am currently on winter break after finishing my .NET class.
+I want to improve the website substantially before January 2, when our tabletop group intends to begin Book 2 of our campaign.
+However, I also have holiday commitments and family responsibilities.
+Development time and attention will therefore be limited.
+Practical priorities
+Complete functional features before decorative improvements.
+Avoid unnecessary refactoring.
+Favor independently testable changes.
+Keep the website usable throughout development.
+Prioritize features directly useful during tabletop sessions.
+Do not assume every planned feature must be completed before January 2.
+The PC builder has already passed its planned verification milestone.
+We can proceed directly to companions.
+12. Communication and Collaboration Style
+This section is particularly important.
+Be direct, technical, and collaborative
+I am comfortable working with JavaScript, EJS, SQL, HTML, and CSS.
+Explain implementation decisions clearly, but avoid unnecessarily basic tutorials.
+Don't jump ahead
+A recurring problem in earlier conversations was the assistant proposing several future implementation steps while we were still resolving the first issue.
+Please avoid that.
+When I ask about a specific component, focus on it.
+Explain the immediate change and its dependencies.
+Only introduce later steps when necessary for understanding the current work.
+Don't assume bugs exist
+If I've explicitly told you that something is fixed, treat it as fixed.
+Do not repeatedly suggest debugging completed functionality.
+If new evidence indicates a regression, explain why.
+Don't invent data structures
+This was particularly problematic during our earlier builder image discussions.
+Do not invent variables such as previewImage when the controller doesn't provide them.
+Inspect the actual returned objects and render variables first.
+Compare implementation alternatives
+When multiple approaches are reasonable:
+Explain their advantages.
+Explain their disadvantages.
+Recommend one.
+State why it fits this project.
+Do not treat every architectural decision as equally good.
+State confidence honestly
+Differentiate between:
+Confirmed facts
+Conclusions supported by code
+Reasonable assumptions
+Unverified possibilities
+Do not express certainty without sufficient evidence.
+Prefer targeted modifications
+When proposing code changes:
+Identify the relevant function or file.
+Show the exact replacement or addition.
+Explain where it belongs.
+Preserve existing naming conventions.
+Avoid rewriting entire files unnecessarily.
+For longer changes, provide complete replacement functions when that makes implementation safer.
+The primary goal is reliable, maintainable code, not producing the most code in the shortest time.
+13. Files Already Attached to This Notebook
+The notebook contains earlier copies of several application files.
+These are useful for understanding architectural patterns, but they may not represent the latest local implementation.
+Some filenames are duplicated because they originate from different directories, such as controllers and models.
+The following references identify particularly relevant attachments.
+Character display system
+characters
+Reference: turn139search48
+Contains the character display controller and normalization logic for PCs, companions, NPCs, and factions.
+characters 1
+Reference: turn139search55
+Contains the character display model, including SQL query construction and shared character aggregations.
+Asset builder reference
+assetBuilder
+Reference: turn139search44
+Contains an earlier implementation of builder controllers, form-data loading, permission checks, gallery validation, and associated database operations.
+assets 1
+Reference: turn139search58
+Contains asset database functionality, including gallery handling and ownership associations.
+Shared selection helpers
+select
+Reference: turn139search53
+Contains helpers for retrieving campaigns, character selections, and active statuses.
+CSS reference
+variables
+Reference: turn139search59
+Contains spacing, typography, radius, shadow, and layout tokens.
+colors
+Reference: turn139search60
+Contains the color system and theme-related tokens.
+Other notebook attachments
+Additional attached files include:
+quests
+quests 1
+notes
+notes 1
+logs
+logs 1
+maps
+maps 1
+home
+home 1
+journal
+journal 1
+assets
+These are background references rather than primary sources for companion development.
+Freshly uploaded code takes precedence over these notebook attachments whenever versions differ.
+14. Files I Will Upload Fresh
+Before beginning implementation, I intend to provide current copies of the relevant files.
+First Upload: Essential Architecture
+These should be examined first.
+pcBuilder.js
+Shared PC and companion controller.
+Existing create/edit functionality.
+Form-data loading.
+Permission checks.
+Character builder model file or files
+PC CRUD functions.
+Companion CRUD functions.
+Associated database helpers.
+Gallery and related-record handling.
+builderRoutes.js
+Existing PC and companion routing.
+playerList.ejs
+Shared PC and companion management interface.
+characters/pc/form.ejs
+Working PC form structure.
+Relevant companion database schema
+companion_main
+Companion-associated tables
+Relevant foreign keys and constraints
+Second Upload: PC Builder Partials
+The working PC partials should be provided as reference implementations.
+characters/pc/_tabs.ejs
+characters/pc/_main.ejs
+characters/pc/_social.ejs
+characters/pc/_character.ejs
+characters/pc/_mechanics.ejs
+characters/pc/_background.ejs
+These will help establish exactly how the companion partials should be structured.
+Upload any additional partials used by the current PC form.
+Third Upload: Supporting Files
+Provide these when implementation requires them:
+Existing companion EJS files or placeholders
+Character builder frontend JavaScript
+Shared gallery scripts
+Form validation utilities
+utils/permissions.js
+Relevant normalization utilities
+Current character display controller/model if their contracts need adjustment
+Relevant CSS files
+The actual filenames and paths should be confirmed from the current project.
+We do not need to upload the entire application before beginning.
+15. Recommended Companion Development Process
+Use the following sequence.
+Step 1: Inspect existing architecture
+Review the current controller, models, routes, and PC form structure.
+Identify what has already been implemented for companions.
+Do not modify code yet.
+Step 2: Compare schemas
+Determine which PC fields correspond directly to companion fields.
+Identify companion-specific requirements.
+Check associated database tables and relationships.
+Step 3: Establish form structure
+Decide which PC partials can be adapted.
+Create the companion form structure using the same conventions.
+Step 4: Implement the Main tab
+Build the foundational companion information form.
+Verify rendering, field names, and submission.
+Step 5: Implement remaining tabs
+Proceed systematically through applicable companion sections.
+Reuse existing scripts and helpers where possible.
+Step 6: Verify create/edit functionality
+Test:
+New companion creation
+Existing companion editing
+Data retrieval
+Associated records
+Authorization
+Database persistence
+Step 7: Verify integration
+Confirm that created and edited companions display correctly in the existing character pages and management interface.
+Step 8: Final polish
+Address any necessary styling inconsistencies.
+Avoid unrelated CSS redesigns.
+16. What I Want to Do First in This Conversation
+Do not begin writing companion EJS code immediately.
+First, review the current pcBuilder.js, character form models, and builderRoutes.js once I provide them.
+Then:
+Summarize the companion functionality that already exists.
+Identify precisely what remains unimplemented.
+Compare the PC and companion data requirements.
+Recommend an appropriate companion form structure.
+Identify any necessary changes to the existing controller or models.
+Propose the smallest logical first implementation step.
+I want to follow the successful PC builder architecture, but I do not want to introduce unnecessary dependencies or duplicate functionality.
+Wait until we've established the current code structure before drafting the first companion view.
+Our immediate objective is a fully functional companion builder, with correctness and preservation of existing functionality taking priority over implementation speed.
+End of Handoff
