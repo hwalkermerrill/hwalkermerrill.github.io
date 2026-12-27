@@ -100,7 +100,7 @@
 		const adjustValueWrapper = document.getElementById("adjust-value-wrapper")
 
 		// Add InnerHTML
-		addLanguage.addEventListener("click", () => {
+		addLanguage?.addEventListener("click", () => {
 			const row = document.createElement("div");
 			row.className = "language-row";
 			row.innerHTML = `
@@ -119,7 +119,7 @@
 			languageContainer.appendChild(row);
 		});
 
-		addClass.addEventListener("click", () => {
+		addClass?.addEventListener("click", () => {
 			const index = classContainer.children.length;
 			const row = document.createElement("div");
 			row.className = "class-row";
@@ -158,7 +158,7 @@
 			classContainer.appendChild(row);
 		});
 
-		addMovement.addEventListener("click", () => {
+		addMovement?.addEventListener("click", () => {
 			const index = movementContainer.children.length;
 			const row = document.createElement("div");
 			row.className = "movement-row";
@@ -195,7 +195,7 @@
 		});
 
 		// Remove Child
-		removeLanguage.addEventListener("click", () => {
+		removeLanguage?.addEventListener("click", () => {
 			if (languageContainer.children.length > 0) {
 				languageContainer.removeChild(
 					languageContainer.lastElementChild
@@ -203,7 +203,7 @@
 			}
 		});
 
-		removeClass.addEventListener("click", () => {
+		removeClass?.addEventListener("click", () => {
 			if (classContainer.children.length > 0) {
 				classContainer.removeChild(
 					classContainer.lastElementChild
@@ -211,7 +211,7 @@
 			}
 		});
 
-		removeMovement.addEventListener("click", () => {
+		removeMovement?.addEventListener("click", () => {
 			if (movementContainer.children.length > 0) {
 				movementContainer.removeChild(
 					movementContainer.lastElementChild
