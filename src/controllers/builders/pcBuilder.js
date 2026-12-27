@@ -503,12 +503,12 @@ async function submitPcMainEdit(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -536,12 +536,12 @@ async function submitPcSocialEdit(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -568,13 +568,13 @@ async function submitPcCharacterEdit(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (
 		!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -614,12 +614,12 @@ async function submitPcMechanicsEdit(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -648,12 +648,12 @@ async function addPcTitleController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -683,12 +683,12 @@ async function removePcTitleController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -718,12 +718,12 @@ async function addPcAchievementController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -753,12 +753,12 @@ async function removePcAchievementController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -788,12 +788,12 @@ async function addPcScarController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -823,12 +823,12 @@ async function removePcScarController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -858,12 +858,12 @@ async function addPcGalleryController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -893,12 +893,12 @@ async function updatePcGalleryController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -928,12 +928,12 @@ async function removePcGalleryController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1015,12 +1015,12 @@ async function submitCompanionMainEdit(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1048,12 +1048,12 @@ async function submitCompanionSocialEdit(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1080,13 +1080,13 @@ async function submitCompanionCharacterEdit(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (
 		!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1125,12 +1125,12 @@ async function submitCompanionMechanicsEdit(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1159,12 +1159,12 @@ async function addCompanionTitleController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1194,12 +1194,12 @@ async function removeCompanionTitleController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1229,12 +1229,12 @@ async function addCompanionAchievementController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1264,12 +1264,12 @@ async function removeCompanionAchievementController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1299,12 +1299,12 @@ async function addCompanionScarController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1334,12 +1334,12 @@ async function removeCompanionScarController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1369,12 +1369,12 @@ async function addCompanionGalleryController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1404,12 +1404,12 @@ async function updateCompanionGalleryController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1439,12 +1439,12 @@ async function removeCompanionGalleryController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1475,12 +1475,12 @@ async function deletePcController(req, res) {
 
 	if (!pc) {
 		req.flash("error", "PC not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, pc)) {
 		req.flash("error", "You do not have permission to delete that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
@@ -1508,12 +1508,12 @@ async function deleteCompanionController(req, res) {
 
 	if (!companion) {
 		req.flash("error", "Companion not found.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	if (!editPermissionCheck(user, companion)) {
 		req.flash("error", "You do not have permission to edit that character.");
-		return res.redirect("/builder/pc");
+		return res.redirect("/builder/characters");
 	}
 
 	try {
