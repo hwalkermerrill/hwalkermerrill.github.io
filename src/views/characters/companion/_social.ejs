@@ -1,0 +1,55 @@
+<form action="/builder/companion/<%= companion.id %>/edit/social" method="POST" class="note-form">
+	<!-- Appearance -->
+	<div class="form-field">
+		<label for="appearance"> Appearance </label>
+		<p>A single paragraph describing your companion's physical appearance. This is public and is always visible.</p>
+		<textarea id="appearance" name="appearance" rows="6"><%= companion?.social?.appearance || '' %></textarea>
+	</div>
+
+	<!-- Background -->
+	<div class="form-field">
+		<label for="background"> Background </label>
+		<p>A single paragraph describing your companion's public background, or what the average person has heard about you,
+			from before you joined the party. This is public and is visible immediately upon being introduced.</p>
+		<textarea id="background" name="background" rows="8"><%= companion?.social?.background || '' %></textarea>
+	</div>
+
+	<!-- Extra Details -->
+	<div class="form-field">
+		<label for="extra_details">Extra Details</label>
+		<p>Additional information about your companion, including personality, relationships, notable characteristics, or
+			other details that help bring them to life.</p>
+		<textarea id="extra_details" name="extra_details" rows="8"><%= companion?.social?.extra_details || '' %></textarea>
+	</div>
+
+	<!-- Secrets -->
+	<div class="form-field">
+		<label for="secrets"> Secrets (Optional)</label>
+		<p>Making note of your companion's secrets can help bring them to life. They may start with some serious ones, or
+			they may not have any at all, but they should be recorded and managed here.</p>
+		<textarea id="secrets" name="secrets" rows="6"><%= companion?.social?.secrets || '' %></textarea>
+	</div>
+
+	<!-- Formatting Buttons -->
+	<div class="form-formatting">
+		<button type="button" class="btn fmt-btn" data-tag="b"><b>Bold</b></button>
+		<button type="button" class="btn fmt-btn" data-tag="i"><i>Italic</i></button>
+		<button type="button" class="btn fmt-btn" data-tag="q"><b>Quote</b></button>
+		<button type="button" class="btn fmt-btn" data-tag="sup">Sup</button>
+		<button type="button" class="btn fmt-btn" data-tag="sub">Sub</button>
+	</div>
+
+	<!-- Actions -->
+	<div class="form-actions">
+
+		<button type="submit" class="btn btn-primary">
+			Save Social Profile and Continue
+		</button>
+
+		<a href="/builder/companion/<%= companion.id %>/edit?tab=main" class="btn fmt-btn">
+			Back
+		</a>
+
+	</div>
+
+</form>

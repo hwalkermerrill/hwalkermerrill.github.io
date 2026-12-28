@@ -10,7 +10,7 @@ import {
 } from "../../models/pages/characters.js";
 import {
 	getCampaigns, getActiveStatus,
-	getPcByCampaign, getCompanionByCampaign, getCampaignTraits,
+	getPcByCampaign, getCompanionByCampaign, getPcsForCompanion, getCampaignTraits,
 	getRaces, getClasses, getReligions, getLanguages, getSpeeds, getTitles, getAchievements, getAlignments
 } from "../../models/helpers/select.js";
 import { getGalleryEntries, addGalleryEntry, updateGalleryEntry, deleteGalleryEntry } from "../../models/helpers/gallery.js";
@@ -36,6 +36,48 @@ function fullPermission(user) {
 
 function editPermissionCheck(user, character) {
 	return (fullPermission(user) || ownsCharacter(user, character))
+}
+
+// Validate a companion's requested PC association.
+async function validateCompanionPc(user, requestedPcId, existingPcId = null) {
+
+	// Case: No PC association requested.
+	if (requestedPcId === "" || requestedPcId === null) {
+		return { valid: true, pcId: null };
+	}
+
+	// Case: Reject missing, malformed, or non-positive IDs.
+	if (typeof requestedPcId !== "string" || !/^[1-9]\d*$/.test(requestedPcId)) {
+		return { valid: false, pcId: null };
+	}
+
+	const pcId = Number(requestedPcId);
+
+	if (!Number.isSafeInteger(pcId)) {
+		return { valid: false, pcId: null };
+	}
+
+	const pc = await getPcById(pcId);
+
+	if (!pc) {
+		return { valid: false, pcId: null };
+	}
+
+	// Preserve an existing association even if ownership has changed.
+	if (existingPcId !== null && pcId === Number(existingPcId)) {
+		return { valid: true, pcId };
+	}
+
+	// Moderators and GMs may associate any existing PC.
+	if (limitedPermission(user)) {
+		return { valid: true, pcId };
+	}
+
+	// Ordinary users may associate only PCs they own.
+	return {
+		valid: ownsCharacter(user, pc),
+		pcId
+	};
 }
 
 // --- Helpers ---
@@ -285,10 +327,7 @@ async function updateCharacterSecretVisibilityController(req, res) {
 async function updateCharacterCampaignController(req, res) {
 
 	const user = req.session.user;
-
-	if (!user) {
-		return res.redirect("/login");
-	}
+	if (!user) { return res.redirect("/login"); }
 
 	const { character_type, campaign_id } = req.body;
 	const characterId = Number(req.params.id);
@@ -311,8 +350,18 @@ async function updateCharacterCampaignController(req, res) {
 		return res.redirect("/builder/characters");
 	}
 
+	const campaigns = await getCampaigns();
+	const campaignId = Number(campaign_id);
+	const returnBuilder = req.body.return_to === "builder";
+	const redirectPath = returnBuilder ? `/builder/${character_type}/${characterId}/edit?tab=main` : "/builder/characters";
+
+	if (!Number.isSafeInteger(campaignId) || !campaigns.some(c => Number(c.id) === campaignId)) {
+		req.flash("error", "Invalid campaign selection.");
+		return res.redirect(redirectPath);
+	}
+
 	try {
-		await updateCharacterCampaign(character_type, characterId, campaign_id ? Number(campaign_id) : null);
+		await updateCharacterCampaign(character_type, characterId, campaignId);
 		req.flash("success", "Campaign updated.");
 	}
 	catch (err) {
@@ -320,7 +369,7 @@ async function updateCharacterCampaignController(req, res) {
 		req.flash("error", "Failed to update campaign.");
 	}
 
-	return res.redirect("/builder/characters");
+	return res.redirect(redirectPath);
 }
 
 // --- Main Builder Form Functions ---
@@ -358,6 +407,7 @@ async function showCreateCompanionForm(req, res) {
 	const campaignId = res.locals.campaign_id;
 	const campaigns = await loadCampaigns();
 	const formData = await loadFormData(campaignId);
+	const pcChoices = await getPcsForCompanion(limitedPermission(user) ? null : user.id);
 
 	res.render("characters/companion/form", {
 		title: "Create Companion",
@@ -366,7 +416,8 @@ async function showCreateCompanionForm(req, res) {
 		activeTab: req.query.tab || "main",
 		companion: null,
 		campaigns,
-		...formData
+		...formData,
+		pcChoices
 	});
 }
 
@@ -424,6 +475,14 @@ async function showEditCompanionForm(req, res) {
 
 	const campaigns = await loadCampaigns();
 	const formData = await loadFormData(companion.campaign_id);
+	const pcChoices = await getPcsForCompanion(limitedPermission(user) ? null : user.id);
+
+	if (companion.pc_id && !pcChoices.some(p => Number(p.id) === Number(companion.pc_id))) {
+		const assignedPc = await getPcById(companion.pc_id);
+		if (assignedPc) {
+			pcChoices.push({ id: assignedPc.id, name: assignedPc.pc_name, campaign_id: assignedPc.campaign_id });
+		}
+	}
 
 	res.render("characters/companion/form", {
 		title: `Edit Companion: ${companion.companion_name}`,
@@ -432,7 +491,8 @@ async function showEditCompanionForm(req, res) {
 		activeTab: req.query.tab || "main",
 		companion,
 		campaigns,
-		...formData
+		...formData,
+		pcChoices
 	});
 }
 
@@ -978,9 +1038,16 @@ async function submitNewCompanion(req, res) {
 			return res.redirect("/builder/companion/new");
 		}
 
+		const pcValidation = await validateCompanionPc(user, pc_id);
+
+		if (!pcValidation.valid) {
+			req.flash("error", "Invalid or Unauthorized PC Association.");
+			return res.redirect("/builder/companion/new");
+		}
+
 		const companionId = await createCompanion({
 			user_id: user.id,
-			pc_id: pc_id ? Number(pc_id) : null,
+			pc_id: pcValidation.pcId,
 			campaign_id: Number(campaign_id),
 			active_status_id: Number(active_status_id || 1),
 			companion_name: companion_name.trim(),
@@ -1024,7 +1091,14 @@ async function submitCompanionMainEdit(req, res) {
 	}
 
 	try {
-		await updateCompanionMain(companionId, req.body);
+		const pcValidation = await validateCompanionPc(user, req.body.pc_id, companion.pc_id);
+
+		if (!pcValidation.valid) {
+			req.flash("error", "Invalid or unauthorized PC association.");
+			return res.redirect(`/builder/companion/${companionId}/edit?tab=main`);
+		}
+
+		await updateCompanionMain(companionId, { ...req.body, pc_id: pcValidation.pcId });
 		req.flash("success", "Main character information saved.");
 		return res.redirect(`/builder/companion/${companionId}/edit?tab=social`);
 	}

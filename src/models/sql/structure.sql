@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS speed (
 CREATE TABLE IF NOT EXISTS classes (
   id SERIAL PRIMARY KEY,
   class_name VARCHAR(50) UNIQUE NOT NULL,
-  source VARCHAR(50), -- Core, APG, Hybrid, NPC, Prestige, etc.
+  source VARCHAR(50), -- Core, APG, ACG (Hybrid), Occult, Alternate, Other, NPC, Prestige, Mythic, etc.
   class_type VARCHAR(50) DEFAULT NULL, -- Martial, Skill, Magic, Hybrid(s), Hybrid(m), Hybrid(3), Prestige
   magic_type VARCHAR(50) DEFAULT NULL, -- Alchemical, Arcane, Divine, Primal, Occult, Null
   caster_spontaneous BOOLEAN NOT NULL DEFAULT FALSE,
@@ -100,10 +100,12 @@ CREATE TABLE IF NOT EXISTS classes (
 CREATE TABLE IF NOT EXISTS race (
   id SERIAL PRIMARY KEY,
   race_name VARCHAR(50) UNIQUE NOT NULL,
+  source VARCHAR(50), -- Core, Standard, Advanced, Other, Monstrous, Null (is_other),
   limited BOOLEAN NOT NULL DEFAULT TRUE,
   remaining INTEGER NOT NULL DEFAULT 1,
   prejudiced BOOLEAN NOT NULL DEFAULT FALSE,
-  is_recommended BOOLEAN NOT NULL DEFAULT FALSE
+  is_recommended BOOLEAN NOT NULL DEFAULT FALSE,
+	is_other BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE TABLE IF NOT EXISTS religions (
   id SERIAL PRIMARY KEY,
@@ -192,6 +194,7 @@ CREATE TABLE IF NOT EXISTS pc_main (
   is_female BOOLEAN NOT NULL DEFAULT FALSE,
   description TEXT,
   race_traits TEXT,
+	race_other VARCHAR(255),
   retired_reason TEXT,
   death_cause TEXT,
   end_session INTEGER DEFAULT NULL,
@@ -406,6 +409,7 @@ CREATE TABLE IF NOT EXISTS companion_main (
   is_female BOOLEAN NOT NULL DEFAULT FALSE,
   description TEXT,
   race_traits TEXT,
+	race_other VARCHAR(255),
   death_cause TEXT,
   end_session INTEGER DEFAULT NULL,
   UNIQUE (pc_id, companion_name),
@@ -599,6 +603,7 @@ CREATE TABLE IF NOT EXISTS npc_main (
   is_female BOOLEAN NOT NULL DEFAULT FALSE,
   description TEXT,
   race_traits TEXT,
+	race_other VARCHAR(255),
   secrets TEXT,
   pinned BOOLEAN NOT NULL DEFAULT FALSE,
   death_cause TEXT,

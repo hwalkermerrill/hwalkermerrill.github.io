@@ -253,86 +253,112 @@ VALUES
   ('Winter Witch', 'Prestige', 'Prestige')
 ON CONFLICT (class_name) DO NOTHING;
 
+INSERT INTO classes (class_name, source, class_type)
+VALUES
+  -- Mythic classes
+  ('Champion', 'Mythic', 'Mythic'),
+  ('Trickster', 'Mythic', 'Mythic'),
+  ('Guardian', 'Mythic', 'Mythic'),
+  ('Archmage', 'Mythic', 'Mythic'),
+  ('Hierophant', 'Mythic', 'Mythic'),
+  ('Marshal', 'Mythic', 'Mythic')
+ON CONFLICT (class_name) DO NOTHING;
+
 -- Seed Races (idempotent - safe to run multiple times)
-INSERT INTO race (id, race_name)
+INSERT INTO race (id, race_name, source, limited)
 VALUES 
-  (1, 'Unknown'),
-  (2, 'Human')
+  (1, 'Unknown', 'Core', FALSE),
+  (2, 'Human', 'Core', FALSE)
 ON CONFLICT (id) DO NOTHING;
 SELECT setval('race_id_seq', (SELECT MAX(id) FROM race));
 
-INSERT INTO race (race_name, limited)
+INSERT INTO race (race_name, source, limited)
 VALUES
   -- Core Races
-  ('Dwarf', FALSE),
-  ('Elf', FALSE),
-  ('Gnome', FALSE),
-  ('Halfling', FALSE),
-  ('Half-Elf', FALSE),
-  ('Half-Orc', FALSE)
+  ('Dwarf', 'Core', FALSE),
+  ('Elf', 'Core', FALSE),
+  ('Gnome', 'Core', FALSE),
+  ('Halfling', 'Core', FALSE),
+  ('Half-Elf', 'Core', FALSE),
+  ('Half-Orc', 'Core', FALSE)
 ON CONFLICT (race_name) DO NOTHING;
 
-INSERT INTO race (race_name)
+INSERT INTO race (race_name, is_other)
+VALUES
+  -- Other - Fillable
+  ('Other - Humanoid', TRUE),
+  ('Other - Animal', TRUE),
+  ('Other - Aberration', TRUE),
+  ('Other - Construct', TRUE),
+  ('Other - Dragon', TRUE),
+  ('Other - Magical Beast', TRUE),
+  ('Other - Outsider', TRUE),
+  ('Other - Plant', TRUE),
+  ('Other - Undead', TRUE),
+  ('Other - Other', TRUE)
+ON CONFLICT (race_name) DO NOTHING;
+
+INSERT INTO race (race_name, source)
 VALUES 
   -- Standard Races
-  ('Catfolk'),
-  ('Duergar'),
-  ('Gnoll'),
-  ('Grippli'),
-  ('Goblin'),
-  ('Hobgoblin'),
-  ('Ifrit'),
-  ('Kobold'),
-  ('Lizardfolk'),
-  ('Monkey Goblin'),
-  ('Orc'),
-  ('Oread'),
-  ('Ratfolk'),
-  ('Skinwalker'),
-  ('Sylph'),
-  ('Triaxian'),
-  ('Undine'),
-  ('Vanara'),
+  ('Catfolk', 'Standard'),
+  ('Duergar', 'Standard'),
+  ('Gnoll', 'Standard'),
+  ('Grippli', 'Standard'),
+  ('Goblin', 'Standard'),
+  ('Hobgoblin', 'Standard'),
+  ('Ifrit', 'Standard'),
+  ('Kobold', 'Standard'),
+  ('Lizardfolk', 'Standard'),
+  ('Monkey Goblin', 'Standard'),
+  ('Orc', 'Standard'),
+  ('Oread', 'Standard'),
+  ('Ratfolk', 'Standard'),
+  ('Skinwalker', 'Standard'),
+  ('Sylph', 'Standard'),
+  ('Triaxian', 'Standard'),
+  ('Undine', 'Standard'),
+  ('Vanara', 'Standard'),
   -- Advanced Races
-  ('Aasimar'),
-  ('Android'),
-  ('Dhampir'),
-  ('Drow'),
-  ('Fetchling'),
-  ('Gathlain'),
-  ('Ghoran'),
-  ('Kasatha'),
-  ('Shabti'),
-  ('Syrinx'),
-  ('Suli'),
-  ('Tengu'),
-  ('Tiefling'),
-  ('Vishkanya'),
-  ('Wyrwood'),
-  ('Wyvaran'),
+  ('Aasimar', 'Advanced'),
+  ('Android', 'Advanced'),
+  ('Dhampir', 'Advanced'),
+  ('Drow', 'Advanced'),
+  ('Fetchling', 'Advanced'),
+  ('Gathlain', 'Advanced'),
+  ('Ghoran', 'Advanced'),
+  ('Kasatha', 'Advanced'),
+  ('Shabti', 'Advanced'),
+  ('Syrinx', 'Advanced'),
+  ('Suli', 'Advanced'),
+  ('Tengu', 'Advanced'),
+  ('Tiefling', 'Advanced'),
+  ('Vishkanya', 'Advanced'),
+  ('Wyrwood', 'Advanced'),
+  ('Wyvaran', 'Advanced'),
   -- Other Races
-  ('Svirfneblin'),
-  ('Drider'),
-  ('Gargoyle'),
-  ('Trox'),
-  ('Aquatic Elf'),
-  ('Astomoi'),
-  ('Caligni'),
-  ('Changeling'),
-  ('Deep One Hybrid'),
-  ('Ganzi'),
-  ('Gillmen'),
-  ('Kitsune'),
-  ('Kuru'),
-  ('Leshy'),
-  ('Merfolk'),
-  ('Munavri'),
-  ('Nagaji'),
-  ('Orang-Pendak'),
-  ('Reptoid'),
-  ('Samsaran'),
-  ('Strix'),
-  ('Wayang')
+  ('Svirfneblin', 'Other'),
+  ('Drider', 'Other'),
+  ('Gargoyle', 'Other'),
+  ('Trox', 'Other'),
+  ('Aquatic Elf', 'Other'),
+  ('Astomoi', 'Other'),
+  ('Caligni', 'Other'),
+  ('Changeling', 'Other'),
+  ('Deep One Hybrid', 'Other'),
+  ('Ganzi', 'Other'),
+  ('Gillmen', 'Other'),
+  ('Kitsune', 'Other'),
+  ('Kuru', 'Other'),
+  ('Leshy', 'Other'),
+  ('Merfolk', 'Other'),
+  ('Munavri', 'Other'),
+  ('Nagaji', 'Other'),
+  ('Orang-Pendak', 'Other'),
+  ('Reptoid', 'Other'),
+  ('Samsaran', 'Other'),
+  ('Strix', 'Other'),
+  ('Wayang,' 'Other')
 ON CONFLICT (race_name) DO NOTHING;
 -- End Race Seeds
 

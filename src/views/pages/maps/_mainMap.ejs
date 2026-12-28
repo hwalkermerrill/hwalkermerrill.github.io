@@ -1,5 +1,9 @@
 <!-- This partial allows one image to be displayed as a main image.
 This image has a magnifier on zoom and can be drawn on within the instance. -->
+
+<!-- Bug to fix: When changing maps, also change h2 tag. -->
+<h2><%= mainMap.alt || mainMap.item_name %></h2>
+
 <div class="herodiv">
 	<figure id="main-map-wrapper">
 		<% if (mainMap) { %>

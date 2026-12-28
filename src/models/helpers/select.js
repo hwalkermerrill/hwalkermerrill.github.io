@@ -62,6 +62,22 @@ const getFactionByCampaign = async (campaignId) => {
 	return rows;
 };
 
+// Link pcs with companions
+const getPcsForCompanion = async (userId = null) => {
+	const { rows } = await db.query(`
+    SELECT
+      id,
+      pc_name AS name,
+      campaign_id,
+      user_id
+    FROM pc_main
+    WHERE ($1::integer IS NULL OR user_id = $1)
+    ORDER BY pc_name ASC
+  `, [userId]);
+
+	return rows;
+};
+
 // Get campaign traits
 const getCampaignTraits = async (campaignId) => {
 	const { rows } = await db.query(`
@@ -162,6 +178,6 @@ const getAchievements = async () => {
 // Exports
 export {
 	getCampaigns, getActiveStatus,
-	getPcByCampaign, getCompanionByCampaign, getNpcByCampaign, getFactionByCampaign, getCampaignTraits,
+	getPcByCampaign, getCompanionByCampaign, getNpcByCampaign, getFactionByCampaign, getPcsForCompanion, getCampaignTraits,
 	getRaces, getClasses, getReligions, getLanguages, getSpeeds, getTitles, getAchievements, getAlignments
 }

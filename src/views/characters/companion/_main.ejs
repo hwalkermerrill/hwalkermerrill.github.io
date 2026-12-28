@@ -1,0 +1,219 @@
+<!-- Campaign Reassignment: Separate from Main Information Form -->
+<% if (formMode === "edit") { %>
+<div class="form-row">
+	<div class="form-field">
+
+		<form id="campaign-update-form" action="/builder/character/<%= companion.id %>/campaign" method="POST">
+
+			<label for="campaign-update-id">Campaign</label>
+
+			<select id="campaign-update-id" name="campaign_id" required>
+				<% campaigns.forEach(c => { %>
+				<option value="<%= c.id %>" <%= Number(companion.campaign_id) === Number(c.id) ? "selected" : "" %>>
+					<%= c.campaign_name %>
+				</option>
+				<% }) %>
+			</select>
+
+			<input type="hidden" name="character_type" value="companion">
+			<input type="hidden" name="return_to" value="builder">
+
+			<button type="submit" class="btn btn-primary">
+				Update Campaign
+			</button>
+
+		</form>
+
+	</div>
+</div>
+<br>
+<% } %>
+
+<form action="<%= formMode === 'edit'
+    ? '/builder/companion/' + companion.id + '/edit/main'
+    : '/builder/companion/new' %>" method="POST" class="note-form">
+
+	<!-- Campaign Selection During Creation -->
+	<% if (formMode !== "edit") { %>
+	<div class="form-row">
+		<div class="form-field">
+			<label for="campaign_id">Campaign</label>
+
+			<select id="campaign_id" name="campaign_id" required>
+				<% campaigns.forEach(c => { %>
+				<option value="<%= c.id %>" <%= Number(campaign_id) === Number(c.id) ? "selected" : "" %>>
+					<%= c.campaign_name %>
+				</option>
+				<% }) %>
+			</select>
+		</div>
+	</div>
+	<% } %>
+
+	<!-- Status & PC Assignment-->
+	<div class="form-row">
+
+		<div class="form-field">
+			<label for="active_status_id">Status</label>
+			<select id="active_status_id" name="active_status_id" required>
+				<% active_status.forEach(s => { %>
+				<option value="<%= s.id %>"
+					<%= companion && Number(companion.active_status_id) === Number(s.id) ? "selected" : "" %>>
+					<%= s.active_status_name %>
+				</option>
+				<% }) %>
+			</select>
+		</div>
+
+		<div class="form-field">
+			<label for="pc_id">Companion PC</label>
+
+			<select id="pc_id" name="pc_id" data-selected-pc="<%= companion?.pc_id ?? '' %>"
+				data-campaign-id="<%= companion ? (companion.campaign_id ?? '') : (campaign_id ?? '') %>">
+				<option value="">None</option>
+
+				<% pcChoices.forEach(p => { %>
+				<option value="<%= p.id %>" data-campaign-id="<%= p.campaign_id ?? '' %>" <%= companion && Number(companion.pc_id) === Number(p.id)
+            ? "selected"
+            : "" %>>
+					<%= p.name %>
+				</option>
+				<% }) %>
+
+			</select>
+
+			<label for="show-all-pcs">
+				<input type="checkbox" id="show-all-pcs"> Show PCs from other campaigns
+			</label>
+
+		</div>
+
+	</div>
+
+	<!-- Edit Only Fields -->
+	<% if (formMode === "edit") { %>
+
+	<div class="form-row">
+
+		<div class="form-field" id="death-cause-wrapper">
+			<label for="death_cause">Death Cause</label>
+			<textarea id="death_cause" name="death_cause" rows="4"><%= companion.death_cause || '' %></textarea>
+		</div>
+
+		<!-- Feature to Add: -->
+		<!-- Add a current session feature. Once implemented, have this value default to the current session number, but ONLY while the status is set to 4 -->
+		<div class="form-field" id="end-session-wrapper">
+			<label for="end_session">Final Session Number</label>
+			<input type="number" id="end_session" name="end_session" min="1" placeholder="Cannot be left blank"
+				value="<%= companion.end_session || '' %>">
+		</div>
+
+	</div>
+
+	<% } %>
+
+	<!-- Names -->
+	<div class="form-row">
+		<div class="form-field">
+			<label for="companion_name">Companion Name</label>
+			<input type="text" id="companion_name" name="companion_name" maxlength="255" required
+				value="<%= companion ? companion.companion_name : '' %>">
+		</div>
+	</div>
+
+	<!-- Secret Identity -->
+	<div class="form-row">
+
+		<div class="form-field">
+			<label for="secret_name">Secret Identity</label>
+			<input type="text" id="secret_name" name="secret_name" maxlength="255"
+				placeholder="Do you have a name you don't tell people?"
+				value="<%= companion ? (companion.secret_name || '') : '' %>">
+		</div>
+
+		<!-- Irregular Feature: Use secret colors for spirit animals/ special naming -->
+		<!-- <div class="form-field">
+			<label for="secret_color">Secret Color (Hex#)</label>
+			<input type="text" id="secret_color" name="secret_color" maxlength="64" placeholder="Leave blank unless told otherwise"
+				value="<%= companion ? (companion.secret_color || '') : '' %>">
+		</div> -->
+
+		<div class="form-field">
+			<label for="show_secret_name">Reveal Secret Identity</label>
+			<select id="show_secret_name" name="show_secret_name">
+
+				<option value="false" <%= companion && !companion.show_secret_name ? "selected" : "" %>>
+					Hidden
+				</option>
+
+				<option value="true" <%= companion && companion.show_secret_name ? "selected" : "" %>>
+					Visible
+				</option>
+
+			</select>
+		</div>
+
+	</div>
+
+	<!-- Gender -->
+	<div class="form-field">
+		<label for="gender_type"> Gender </label>
+		<select id="gender_type">
+
+			<option value="non_gendered" <%= companion && !companion.is_gendered ? "selected" : "" %>>
+				Non-Gendered
+			</option>
+
+			<option value="male" <%= (!companion || (companion.is_gendered && !companion.is_female))
+					? "selected"
+					: "" %>>
+				Male
+			</option>
+
+			<option value="female" <%= companion && companion.is_gendered && companion.is_female
+					? "selected"
+					: "" %>>
+				Female
+			</option>
+
+		</select>
+	</div>
+
+	<input type="hidden" id="is_gendered" name="is_gendered"
+		value="<%= !companion ? 'true' : String(companion.is_gendered) %>">
+	<input type="hidden" id="is_female" name="is_female"
+		value="<%= !companion ? 'false' : String(companion.is_female) %>">
+
+	<!-- Description -->
+	<div class="form-field">
+		<label for="description">Description</label>
+		<p>This space can be as full or empty as you like and is hidden from other players - its just for you and the GM.
+			Use this field to describe your companion conceptually, their motivations for adventuring, and any background
+			details you'd like to help you build your companion. Feel free to add to this as your story progresses.</p>
+		<textarea id="description" name="description" rows="6"
+			placeholder="Describe your companion's concept, background, or anything else that helps you and the GM understand them."><%= companion && companion.description ? companion.description : '' %></textarea>
+	</div>
+
+	<!-- Formatting Buttons -->
+	<div class="form-formatting">
+		<button type="button" class="btn fmt-btn" data-tag="b"><b>Bold</b></button>
+		<button type="button" class="btn fmt-btn" data-tag="i"><i>Italic</i></button>
+		<button type="button" class="btn fmt-btn" data-tag="q"><b>Quote</b></button>
+		<button type="button" class="btn fmt-btn" data-tag="sup">Sup</button>
+		<button type="button" class="btn fmt-btn" data-tag="sub">Sub</button>
+	</div>
+
+	<!-- Actions -->
+	<div class="form-actions">
+
+		<button type="submit" class="btn btn-primary">
+			<%= formMode === "edit" ? "Save Main Information and Continue" : "Create Companion" %>
+		</button>
+
+		<a href="/builder/characters" class="btn fmt-btn">
+			Cancel
+		</a>
+
+	</div>
+
+</form>

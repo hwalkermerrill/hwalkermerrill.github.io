@@ -1,36 +1,95 @@
+<!-- Campaign Reassignment: Separate from Main Information Form -->
+<% if (formMode === "edit") { %>
+<div class="form-row">
+	<div class="form-field">
+
+		<form id="campaign-update-form" action="/builder/character/<%= pc.id %>/campaign" method="POST">
+
+			<label for="campaign-update-id">Campaign</label>
+
+			<select id="campaign-update-id" name="campaign_id" required>
+				<% campaigns.forEach(c => { %>
+				<option value="<%= c.id %>" <%= Number(pc.campaign_id) === Number(c.id) ? "selected" : "" %>>
+					<%= c.campaign_name %>
+				</option>
+				<% }) %>
+			</select>
+
+			<input type="hidden" name="character_type" value="pc">
+			<input type="hidden" name="return_to" value="builder">
+
+			<button type="submit" class="btn btn-primary">
+				Update Campaign
+			</button>
+
+		</form>
+
+	</div>
+</div>
+<br>
+<% } %>
+
 <form action="<%= formMode === 'edit'
     ? '/builder/pc/' + pc.id + '/edit/main'
     : '/builder/pc/new' %>" method="POST" class="note-form">
 
-	<!-- Campaign & Status -->
+	<!-- Campaign Selection During Creation -->
+	<% if (formMode !== "edit") { %>
 	<div class="form-row">
-
 		<div class="form-field">
 			<label for="campaign_id">Campaign</label>
+
 			<select id="campaign_id" name="campaign_id" required>
 				<% campaigns.forEach(c => { %>
-				<option value="<%= c.id %>"
-					<%= ((pc && Number(pc.campaign_id) === Number(c.id) ) || (!pc && Number(campaign_id) === Number(c.id) )) ? "selected" : "" %>>
+				<option value="<%= c.id %>" <%= Number(campaign_id) === Number(c.id) ? "selected" : "" %>>
 					<%= c.campaign_name %>
 				</option>
 				<% }) %>
 			</select>
 		</div>
+	</div>
+	<% } %>
 
+	<!-- Status -->
+	<div class="form-row">
 		<div class="form-field">
 			<label for="active_status_id">Status</label>
 			<select id="active_status_id" name="active_status_id" required>
 				<% active_status.forEach(s => { %>
-				<option value="<%= s.id %>" <%= pc && Number(pc.active_status_id) === Number(s.id)
-              ? "selected"
-              : "" %>>
+				<option value="<%= s.id %>" <%= pc && Number(pc.active_status_id) === Number(s.id) ? "selected" : "" %>>
 					<%= s.active_status_name %>
 				</option>
 				<% }) %>
 			</select>
 		</div>
+	</div>
+
+	<!-- Edit Only Fields -->
+	<% if (formMode === "edit") { %>
+
+	<div class="form-row">
+
+		<div class="form-field" id="retired-reason-wrapper">
+			<label for="retired_reason">Retired Reason</label>
+			<textarea id="retired_reason" name="retired_reason" rows="4"><%= pc.retired_reason || '' %></textarea>
+		</div>
+
+		<div class="form-field" id="death-cause-wrapper">
+			<label for="death_cause">Death Cause</label>
+			<textarea id="death_cause" name="death_cause" rows="4"><%= pc.death_cause || '' %></textarea>
+		</div>
+
+		<!-- Feature to Add: -->
+		<!-- Add a current session feature. Once implemented, have this value default to the current session number, but ONLY while the status is set to 3 or 4 -->
+		<div class="form-field" id="end-session-wrapper">
+			<label for="end_session">Final Session Number</label>
+			<input type="number" id="end_session" name="end_session" min="1" placeholder="Cannot be left blank"
+				value="<%= pc.end_session || '' %>">
+		</div>
 
 	</div>
+
+	<% } %>
 
 	<!-- Names -->
 	<div class="form-row">
@@ -127,40 +186,12 @@
 	<!-- Description -->
 	<div class="form-field">
 		<label for="description">Description</label>
-		<p>This space can be as full or empty as you like and is hidden from other
-			players - its just for you and the GM. Use this field to describe your character concept, motivations for
-			adventuring, and any background details you'd like to help you build your character. Feel free to add to this as
-			your story progresses.</p>
+		<p>This space can be as full or empty as you like and is hidden from other players - its just for you and the GM.
+			Use this field to describe your character concept, motivations for adventuring, and any background details you'd
+			like to help you build your character. Feel free to add to this as your story progresses.</p>
 		<textarea id="description" name="description" rows="6"
 			placeholder="Describe your character concept, background, or anything else that helps you and the GM understand the character."><%= pc && pc.description ? pc.description : '' %></textarea>
 	</div>
-
-	<!-- Edit Only Fields -->
-	<% if (formMode === "edit") { %>
-
-	<div class="form-row">
-
-		<div class="form-field" id="retired-reason-wrapper">
-			<label for="retired_reason">Retired Reason</label>
-			<textarea id="retired_reason" name="retired_reason" rows="4"><%= pc.retired_reason || '' %></textarea>
-		</div>
-
-		<div class="form-field" id="death-cause-wrapper">
-			<label for="death_cause">Death Cause</label>
-			<textarea id="death_cause" name="death_cause" rows="4"><%= pc.death_cause || '' %></textarea>
-		</div>
-
-		<!-- Feature to Add: -->
-		<!-- Add a current session feature. Once implemented, have this value default to the current session number, but ONLY while the status is set to 3 or 4 -->
-		<div class="form-field" id="end-session-wrapper">
-			<label for="end_session">Final Session Number</label>
-			<input type="number" id="end_session" name="end_session" min="1" placeholder="Cannot be left blank"
-				value="<%= pc.end_session || '' %>">
-		</div>
-
-	</div>
-
-	<% } %>
 
 	<!-- Formatting Buttons -->
 	<div class="form-formatting">

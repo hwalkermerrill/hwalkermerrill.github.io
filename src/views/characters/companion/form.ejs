@@ -54,6 +54,10 @@
 	});
 
 	document.addEventListener("DOMContentLoaded", () => {
+		// Companion PC Association
+		const campaignSelect = document.getElementById("campaign_id");
+		const pcSelect = document.getElementById("pc_id");
+		const showAllPcs = document.getElementById("show-all-pcs");
 
 		// Status
 		const activeStatusSelect = document.getElementById("active_status_id");
@@ -215,6 +219,79 @@
 		});
 
 		// Conditional Display If Statements:
+		if (campaignSelect && pcSelect && showAllPcs) {
+
+			// Preserve the complete list of eligible PCs.
+			const allPcs = Array.from(pcSelect.options).filter(option => option.value !== "").map(option => ({
+				id: option.value,
+				name: option.textContent.trim(),
+				campaignId: option.dataset.campaignId
+			}));
+
+			// Preserve the original association.
+			let selectedPcId = pcSelect.dataset.selectedPc || "";
+
+			function getCurrentCampaignId() {
+				return campaignSelect ? campaignSelect.value : pcSelect.dataset.campaignId;
+			}
+
+			function updatePcOptions() {
+				const campaignId = getCurrentCampaignId();
+				const selectedPc = allPcs.find(pc => pc.id === selectedPcId);
+
+				// Automatically reveal cross-campaign associations.
+				if (selectedPc && selectedPc.campaignId !== campaignId) {
+					showAllPcs.checked = true;
+				}
+
+				const currentCampaignPcs = allPcs.filter(pc => pc.campaignId === campaignId);
+				const otherCampaignPcs = allPcs.filter(pc => pc.campaignId !== campaignId);
+
+				// Rebuild the options without losing the selected PC.
+				pcSelect.replaceChildren();
+				pcSelect.add(new Option("None", ""));
+
+				function addGroup(label, pcs) {
+					if (!pcs.length) return;
+
+					const group = document.createElement("optgroup");
+					group.label = label;
+
+					pcs.forEach(pc => {
+						group.appendChild(new Option(pc.name, pc.id));
+					});
+
+					pcSelect.appendChild(group);
+				}
+
+				addGroup("Current Campaign", currentCampaignPcs);
+				if (showAllPcs.checked) { addGroup("Other Campaigns", otherCampaignPcs); }
+
+				// Restore the previous selection.
+				const selectionExists = Array.from(pcSelect.options).some(option => option.value === selectedPcId);
+				pcSelect.value = selectionExists ? selectedPcId : "";
+			}
+
+			pcSelect.addEventListener("change", () => {
+				selectedPcId = pcSelect.value;
+			});
+
+			campaignSelect?.addEventListener("change", updatePcOptions);
+
+			showAllPcs.addEventListener("change", () => {
+
+				const selectedPc = allPcs.find(pc => pc.id === selectedPcId);
+
+				if (selectedPc && selectedPc.campaignId !== campaignSelect.value) {
+					showAllPcs.checked = true;
+				}
+
+				updatePcOptions();
+			});
+
+			updatePcOptions();
+		}
+
 		if (activeStatusSelect && deathCauseWrapper && endSessionWrapper) {
 			function updateStatusFields() {
 				const status = Number(activeStatusSelect.value);
