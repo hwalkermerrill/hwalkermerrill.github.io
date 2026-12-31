@@ -349,7 +349,7 @@
 					<select class="class-source-filter">
 						<option value="all">All Sources</option>
 
-						<% [...new Set(classes.map(c => c.source).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(source => { %>
+						<% [...new Set(classes.map(c => c.source).filter(Boolean))].forEach(source => { %>
 						<option value="<%= source %>"><%= source %></option>
 						<% }) %>
 					</select>
@@ -455,7 +455,7 @@
 					<select class="class-source-filter">
 						<option value="all">All Sources</option>
 
-						<% [...new Set(classes.map(c => c.source).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(source => { %>
+						<% [...new Set(classes.map(c => c.source).filter(Boolean))].forEach(source => { %>
 						<option value="<%= source %>"><%= source %></option>
 						<% }) %>
 					</select>

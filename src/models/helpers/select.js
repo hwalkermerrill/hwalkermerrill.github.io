@@ -150,7 +150,7 @@ const getClasses = async (campaignId) => {
       ON ccs.class_id = c.id
       AND ccs.campaign_id = $1
     ORDER BY
-      c.source ASC NULLS LAST,
+      MIN(c.id) OVER (PARTITION BY c.source) ASC NULLS LAST,
       c.class_name ASC
   `, [campaignId]);
 	return rows;
