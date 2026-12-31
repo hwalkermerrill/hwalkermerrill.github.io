@@ -94,8 +94,8 @@ async function loadFormData(campaignId) {
 	const active_status = await getActiveStatus();
 	const races = await getRaces(campaignId);
 	const classes = await getClasses(campaignId);
-	const religions = await getReligions();
-	const languages = await getLanguages();
+	const religions = await getReligions(campaignId);
+	const languages = await getLanguages(campaignId);
 	const speeds = await getSpeeds();
 	const titles = await getTitles();
 	const achievements = await getAchievements();

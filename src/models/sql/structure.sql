@@ -132,6 +132,14 @@ CREATE TABLE IF NOT EXISTS religions (
   is_restricted BOOLEAN NOT NULL DEFAULT FALSE,
   is_recommended BOOLEAN NOT NULL DEFAULT FALSE
 );
+CREATE TABLE IF NOT EXISTS campaign_religion_settings (
+  id SERIAL PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+  religion_id INTEGER NOT NULL REFERENCES religions (id) ON DELETE CASCADE,
+  is_recommended BOOLEAN DEFAULT NULL,
+  is_restricted BOOLEAN DEFAULT NULL,
+  UNIQUE (campaign_id, religion_id)
+);
 CREATE TABLE IF NOT EXISTS languages (
   id SERIAL PRIMARY KEY,
   language_name VARCHAR(50) UNIQUE NOT NULL,
@@ -139,6 +147,13 @@ CREATE TABLE IF NOT EXISTS languages (
   is_dialect BOOLEAN NOT NULL DEFAULT FALSE,
   is_ancient BOOLEAN NOT NULL DEFAULT FALSE,
   is_secret BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE TABLE IF NOT EXISTS campaign_language_settings (
+  id SERIAL PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+  language_id INTEGER NOT NULL REFERENCES languages (id) ON DELETE CASCADE,
+  is_recommended BOOLEAN DEFAULT NULL,
+  UNIQUE (campaign_id, language_id)
 );
 CREATE TABLE IF NOT EXISTS alignments (
 	id SERIAL PRIMARY KEY,

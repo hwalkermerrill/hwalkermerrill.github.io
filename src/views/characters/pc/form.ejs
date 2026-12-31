@@ -74,6 +74,7 @@
 		const addLanguage = document.getElementById("add-language");
 		const removeLanguage = document.getElementById("remove-language");
 		const languageContainer = document.getElementById("language-container");
+		const languageRowTemplate = document.getElementById("language-row-template");
 
 		// Classes
 		const addClass = document.getElementById("add-class");
@@ -102,22 +103,11 @@
 
 		// Add InnerHTML
 		addLanguage?.addEventListener("click", () => {
-			const row = document.createElement("div");
-			row.className = "language-row";
-			row.innerHTML = `
-				<select name="language_ids">
+			if (!languageContainer || !languageRowTemplate) return;
 
-					<option value=""> Select Language </option>
-
-					<% languages.forEach(language => { %>
-					<option value="<%= language.id %>">
-						<%= language.name %>
-					</option>
-					<% }) %>
-
-				</select>
-				`;
-			languageContainer.appendChild(row);
+			const fragment = languageRowTemplate.content.cloneNode(true);
+			languageContainer.appendChild(fragment);
+			updateLanguageRow(languageContainer.lastElementChild);
 		});
 
 		addClass?.addEventListener("click", () => {
@@ -523,6 +513,137 @@
 
 		// Initialize existing rows once.
 		initializeClassRows();
+
+		// Religion Filtering
+		const religionSelect = document.getElementById("religion_id");
+		const religionObscurityFilter = document.getElementById("religion-obscurity-filter");
+		const religionRecommendedOnly = document.getElementById("religion-recommended-only");
+		const religionShowRestricted = document.getElementById("religion-show-restricted");
+
+		if (religionSelect && religionObscurityFilter && religionRecommendedOnly && religionShowRestricted) {
+
+			const allReligions = Array.from(religionSelect.options).filter(option => option.value !== "")
+				.map(option => ({
+					id: option.value,
+					name: option.textContent.trim(),
+					obscurity: option.dataset.obscurity,
+					recommended: option.dataset.recommended === "true",
+					restricted: option.dataset.restricted === "true"
+				}));
+
+			let selectedReligionId = religionSelect.value;
+
+			function updateReligionOptions() {
+				const obscurity = religionObscurityFilter.value;
+				const recommendedOnly = religionRecommendedOnly.getAttribute("aria-pressed") === "true";
+				const includeRestricted = religionShowRestricted.getAttribute("aria-pressed") === "true";
+				const filtered = allReligions.filter(religion => {
+
+					// Always preserve the existing selection.
+					if (religion.id === selectedReligionId) return true;
+					const obscurityMatch = obscurity === "all" || religion.obscurity === obscurity;
+					const recommendedMatch = !recommendedOnly || religion.recommended;
+					const restrictedMatch = includeRestricted || !religion.restricted;
+
+					return obscurityMatch && recommendedMatch && restrictedMatch;
+				});
+
+				religionSelect.replaceChildren();
+				religionSelect.add(new Option("Select Religion", ""));
+				filtered.forEach(religion => { religionSelect.add(new Option(religion.name, religion.id)); });
+				religionSelect.value = selectedReligionId;
+			}
+
+			religionSelect.addEventListener("change", () => { selectedReligionId = religionSelect.value; });
+			religionObscurityFilter.addEventListener("change", updateReligionOptions);
+
+			function toggleReligionFilter(button) {
+				const pressed = button.getAttribute("aria-pressed") === "true";
+				button.setAttribute("aria-pressed", String(!pressed));
+				updateReligionOptions();
+			}
+
+			religionRecommendedOnly.addEventListener("click", () => { toggleReligionFilter(religionRecommendedOnly); });
+			religionShowRestricted.addEventListener("click", () => { toggleReligionFilter(religionShowRestricted); });
+			updateReligionOptions();
+		}
+
+		// --- Language Filtering ---
+		const allLanguages = [];
+
+		if (languageRowTemplate) {
+			const templateSelect = languageRowTemplate.content.querySelector(".language-select");
+
+			if (templateSelect) {
+				templateSelect.querySelectorAll("option[value]:not([value=''])").forEach(option => {
+					allLanguages.push({
+						id: option.value,
+						name: option.textContent.trim().replace(/^★\s*/, ""),
+						recommended: option.dataset.recommended === "true",
+						dialect: option.dataset.dialect === "true",
+						ancient: option.dataset.ancient === "true",
+						secret: option.dataset.secret === "true"
+					});
+				});
+			}
+		}
+
+		function updateLanguageRow(row) {
+			const languageSelect = row.querySelector(".language-select");
+			const recommendedFilter = row.querySelector(".language-recommended-filter");
+			const dialectFilter = row.querySelector(".language-dialect-filter");
+			const secretFilter = row.querySelector(".language-secret-filter");
+
+			if (!languageSelect || !recommendedFilter || !dialectFilter || !secretFilter) { return; }
+
+			// Preserve this row's selected language.
+			const selectedLanguageId = languageSelect.value;
+			const recommendedOnly = recommendedFilter.getAttribute("aria-pressed") === "true";
+			const includeDialects = dialectFilter.getAttribute("aria-pressed") === "true";
+			const includeSecretAncient = secretFilter.getAttribute("aria-pressed") === "true";
+			const filteredLanguages = allLanguages.filter(language => {
+				// Never hide the currently selected language.
+				if (language.id === selectedLanguageId) { return true; }
+
+				const recommendedMatch = !recommendedOnly || language.recommended;
+				const dialectMatch = includeDialects || !language.dialect;
+				const secretAncientMatch = includeSecretAncient || (!language.secret && !language.ancient);
+
+				return (recommendedMatch && dialectMatch && secretAncientMatch);
+			});
+
+			// Rebuild the dropdown.
+			languageSelect.replaceChildren();
+			languageSelect.add(new Option("Select Language", ""));
+			filteredLanguages.forEach(language => {
+				const label = language.recommended ? `★ ${language.name}` : language.name;
+				languageSelect.add(new Option(label, language.id));
+			});
+
+			// Restore the previous selection.
+			languageSelect.value = selectedLanguageId;
+		}
+
+		// Initialize existing language rows once.
+		function initializeLanguageRows() {
+			if (!languageContainer) return;
+			languageContainer.querySelectorAll(".language-row").forEach(row => { updateLanguageRow(row); });
+		}
+
+		// Handle toggle buttons independently for each language row.
+		languageContainer?.addEventListener("click", event => {
+
+			const button = event.target.closest(".language-recommended-filter, " + ".language-dialect-filter, " + ".language-secret-filter");
+			if (!button || !languageContainer.contains(button)) return;
+
+			const pressed = button.getAttribute("aria-pressed") === "true";
+			button.setAttribute("aria-pressed", String(!pressed));
+			const row = button.closest(".language-row");
+			if (row) { updateLanguageRow(row); }
+		});
+
+		// Initialize existing rows.
+		initializeLanguageRows();
 	});
 
 	// Formatting Buttons

@@ -156,21 +156,60 @@ const getClasses = async (campaignId) => {
 	return rows;
 };
 
-const getReligions = async () => {
+const getReligions = async (campaignId) => {
 	const { rows } = await db.query(`
-    SELECT id, religion_name AS name
-    FROM religions
-    ORDER BY religion_name ASC
-  `);
+    SELECT
+      r.id,
+      r.religion_name AS name,
+      r.obscurity,
+
+      COALESCE(
+        crs.is_recommended,
+        r.is_recommended
+      ) AS is_recommended,
+
+      COALESCE(
+        crs.is_restricted,
+        r.is_restricted
+      ) AS is_restricted
+
+    FROM religions AS r
+
+		LEFT JOIN campaign_religion_settings AS crs
+      ON crs.religion_id = r.id
+      AND crs.campaign_id = $1
+
+    ORDER BY 
+		COALESCE(crs.is_recommended, r.is_recommended) DESC,
+		religion_name ASC
+  `, [campaignId]);
 	return rows;
 };
 
-const getLanguages = async () => {
+const getLanguages = async (campaignId) => {
 	const { rows } = await db.query(`
-    SELECT id, language_name AS name
-    FROM languages
-    ORDER BY language_name ASC
-  `);
+    SELECT
+      l.id,
+      l.language_name AS name,
+      l.is_dialect,
+      l.is_ancient,
+      l.is_secret,
+
+      COALESCE(
+        cls.is_recommended,
+        l.is_recommended
+      ) AS is_recommended
+
+    FROM languages AS l
+
+    LEFT JOIN campaign_language_settings AS cls
+      ON cls.language_id = l.id
+      AND cls.campaign_id = $1
+
+    ORDER BY
+      COALESCE(cls.is_recommended, l.is_recommended) DESC,
+      l.language_name ASC
+  `, [campaignId]);
 	return rows;
 };
 

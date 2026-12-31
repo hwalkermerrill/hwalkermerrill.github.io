@@ -90,16 +90,31 @@
 	<div class="form-row">
 
 		<div class="form-field">
+			<label for="religion-obscurity-filter">Religion Obscurity</label>
+
+			<select id="religion-obscurity-filter">
+				<option value="all">All Faiths</option>
+
+				<% [...new Set(religions.map(r => r.obscurity).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b))
+          .forEach(obscurity => { %>
+				<option value="<%= obscurity %>"><%= obscurity %></option>
+				<% }) %>
+			</select>
+		</div>
+
+		<div class="form-field">
 			<label for="religion_id"> Religion </label>
 			<select id="religion_id" name="religion_id">
 
 				<option value=""> Select Religion </option>
 
 				<% religions.forEach(religion => { %>
-				<option value="<%= religion.id %>" <%= (companion?.religions || []).some( r => Number(r.religion_id) === Number(religion.id))
-						? "selected"
-						: "" %>>
-					<%= religion.name %>
+				<option value="<%= religion.id %>" data-obscurity="<%= religion.obscurity %>"
+					data-recommended="<%= religion.is_recommended %>" data-restricted="<%= religion.is_restricted %>" <%= (pc?.religions || []).some(
+          r => Number(r.religion_id) === Number(religion.id)
+        ) ? "selected" : "" %>>
+					<%= religion.is_recommended ? '★ ' : '' %><%= religion.name %>
 				</option>
 				<% }) %>
 
@@ -112,6 +127,20 @@
 				placeholder="Make any notes about your faith or practices here."><%= companion?.religions?.[0]?.notes || '' %></textarea>
 		</div>
 
+	</div>
+
+	<div class="form-field">
+		<div class="form-row religion-filter-options">
+
+			<button type="button" id="religion-recommended-only" class="btn race-filter-toggle" aria-pressed="false">
+				Recommended Only
+			</button>
+
+			<button type="button" id="religion-show-restricted" class="btn race-filter-toggle" aria-pressed="false">
+				Include Restricted
+			</button>
+
+		</div>
 	</div>
 
 	<div class="form-field">
@@ -162,17 +191,90 @@
 		<% if (companion.languages && companion.languages.length) { %>
 		<% companion.languages.forEach(languageId => { %>
 		<div class="language-row">
-			<select name="language_ids">
-				<% languages.forEach(language => { %>
-				<option value="<%= language.id %>" <%= Number(language.id) === Number(languageId) ? "selected" : "" %>>
-					<%= language.name %>
-				</option>
-				<% }) %>
-			</select>
+
+			<div class="form-field">
+				<label>Language</label>
+
+				<select name="language_ids" class="language-select">
+					<option value="">Select Language</option>
+
+					<% languages.forEach(language => { %>
+					<option value="<%= language.id %>" data-recommended="<%= language.is_recommended %>"
+						data-dialect="<%= language.is_dialect %>" data-ancient="<%= language.is_ancient %>"
+						data-secret="<%= language.is_secret %>" <%= Number(language.id) === Number(languageId) ? "selected" : "" %>>
+						<%= language.is_recommended ? '★ ' : '' %><%= language.name %>
+					</option>
+					<% }) %>
+				</select>
+			</div>
+
+			<details class="class-filter-details">
+				<summary>Language Filters</summary>
+
+				<div class="form-row class-filter-options">
+
+					<button type="button" class="btn class-filter-toggle language-recommended-filter" aria-pressed="false">
+						Recommended Only
+					</button>
+
+					<button type="button" class="btn class-filter-toggle language-dialect-filter" aria-pressed="false">
+						Include Dialects
+					</button>
+
+					<button type="button" class="btn class-filter-toggle language-secret-filter" aria-pressed="false">
+						Include Secret / Ancient
+					</button>
+
+				</div>
+			</details>
+
 		</div>
 		<% }) %>
 		<% } %>
 	</div>
+
+	<!-- Language Row Template -->
+	<template id="language-row-template">
+		<div class="language-row">
+
+			<div class="form-field">
+				<label>Language</label>
+
+				<select name="language_ids" class="language-select">
+					<option value="">Select Language</option>
+
+					<% languages.forEach(language => { %>
+					<option value="<%= language.id %>" data-recommended="<%= language.is_recommended %>"
+						data-dialect="<%= language.is_dialect %>" data-ancient="<%= language.is_ancient %>"
+						data-secret="<%= language.is_secret %>">
+						<%= language.is_recommended ? '★ ' : '' %><%= language.name %>
+					</option>
+					<% }) %>
+				</select>
+			</div>
+
+			<details class="class-filter-details">
+				<summary>Language Filters</summary>
+
+				<div class="form-row class-filter-options">
+
+					<button type="button" class="btn class-filter-toggle language-recommended-filter" aria-pressed="false">
+						Recommended Only
+					</button>
+
+					<button type="button" class="btn class-filter-toggle language-dialect-filter" aria-pressed="false">
+						Include Dialects
+					</button>
+
+					<button type="button" class="btn class-filter-toggle language-secret-filter" aria-pressed="false">
+						Include Secret / Ancient
+					</button>
+
+				</div>
+			</details>
+
+		</div>
+	</template>
 
 	<!-- Language Buttons -->
 	<button type="button" class="btn fmt-btn" id="add-language">
