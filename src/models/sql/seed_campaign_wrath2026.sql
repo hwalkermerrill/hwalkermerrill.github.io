@@ -697,3 +697,85 @@ VALUES
 		all of you. You might even share the same dreams. '
   )
 ON CONFLICT DO NOTHING;
+
+-- Recommendation Seeds
+-- Recommended languages
+INSERT INTO campaign_language_settings (
+    campaign_id,
+    language_id,
+    is_recommended
+)
+SELECT
+    18,
+    l.id,
+    TRUE
+FROM languages AS l
+WHERE LOWER(l.language_name) IN (
+    'common',
+    'hallit',
+    'abyssal',
+    'celestial',
+    'draconic',
+    'dwarven',
+    'elven',
+    'halfling',
+    'orc',
+    'undercommon',
+    'aklo',
+    'giant',
+    'ignan',
+    'infernal',
+    'necril',
+    'osiriani',
+    'shadowtongue',
+    'sylvan',
+    'terran'
+)
+ON CONFLICT (campaign_id, language_id)
+DO UPDATE SET
+    is_recommended = EXCLUDED.is_recommended;
+
+
+-- Recommended Religions
+INSERT INTO campaign_religion_settings (
+    campaign_id,
+    religion_id,
+    is_recommended
+)
+SELECT
+    18,
+    r.id,
+    TRUE
+FROM religions AS r
+WHERE LOWER(r.religion_name) IN (
+
+    -- Crusading Faiths
+    'abadar',
+    'aroden',
+    'asmodeus',
+    'iomedae',
+    'sarenrae',
+    'shelyn',
+    'torag',
+
+    -- Sarkorian Faiths
+    'desna',
+    'gorum',
+    'gozreh',
+    'pharasma',
+    'pulura',
+
+    -- Other Involved Faiths
+    'angradd',
+    'arqueros',
+    'cayden cailean',
+    'erastil',
+    'irori',
+    'kols',
+    'milani',
+    'ragathiel',
+    'vildeis'
+)
+ON CONFLICT (campaign_id, religion_id)
+DO UPDATE SET
+    is_recommended = EXCLUDED.is_recommended;
