@@ -100,8 +100,9 @@ CREATE TABLE IF NOT EXISTS classes (
 CREATE TABLE IF NOT EXISTS campaign_class_settings (
 	id SERIAL PRIMARY KEY,
   campaign_id INTEGER NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
-  class_id INTEGER NOT NULL REFERENCES class (id) ON DELETE CASCADE,
-  is_recommended BOOLEAN DEFAULT NULL
+  class_id INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
+  is_recommended BOOLEAN DEFAULT NULL,
+	UNIQUE (campaign_id, class_id)
 );
 CREATE TABLE IF NOT EXISTS race (
   id SERIAL PRIMARY KEY,
@@ -121,7 +122,8 @@ CREATE TABLE IF NOT EXISTS campaign_race_settings (
   remaining INTEGER DEFAULT NULL,
   prejudiced BOOLEAN DEFAULT NULL,
   is_recommended BOOLEAN DEFAULT NULL,
-	UNIQUE (campaign_id, race_id)
+	UNIQUE (campaign_id, race_id),
+	CONSTRAINT nonnegative CHECK (remaining IS NULL OR remaining >= 0)
 );
 CREATE TABLE IF NOT EXISTS religions (
   id SERIAL PRIMARY KEY,
