@@ -889,3 +889,27 @@ WHERE LOWER(r.race_name) IN (
 ON CONFLICT (campaign_id, race_id)
 DO UPDATE SET
     is_recommended = EXCLUDED.is_recommended;
+
+-- Campaign 18: Recommended Mythic Classes
+
+INSERT INTO campaign_class_settings (
+    campaign_id,
+    class_id,
+    is_recommended
+)
+SELECT
+    18,
+    c.id,
+    TRUE
+FROM classes AS c
+WHERE LOWER(c.class_name) IN (
+    'champion',
+    'trickster',
+    'guardian',
+    'archmage',
+    'hierophant',
+    'marshal'
+)
+ON CONFLICT (campaign_id, class_id)
+DO UPDATE SET
+    is_recommended = EXCLUDED.is_recommended;
