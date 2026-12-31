@@ -4,20 +4,39 @@
 	<div class="form-row">
 
 		<div class="form-field">
+			<label for="race-source-filter">Race Source</label>
+
+			<select id="race-source-filter">
+				<option value="all">All Sources</option>
+
+				<% [...new Set(races.map(r => r.source).filter(Boolean))].forEach(source => { %>
+				<option value="<%= source %>"><%= source %></option>
+				<% }) %>
+			</select>
+		</div>
+
+		<div class="form-field">
 			<label for="race_id"> Race </label>
 			<select id="race_id" name="race_id">
 
 				<option value=""> Select Race </option>
 
 				<% races.forEach(race => { %>
-				<option value="<%= race.id %>" <%= pc && Number(pc.race_id) === Number(race.id)
-              ? "selected"
-              : "" %>>
-					<%= race.name %>
+				<option value="<%= race.id %>" data-source="<%= race.source || '' %>"
+					data-recommended="<%= race.is_recommended %>" data-limited="<%= race.limited %>"
+					data-remaining="<%= race.remaining %>" <%= pc && Number(pc.race_id) === Number(race.id)
+            ? "selected"
+            : "" %>>
+					<%= race.is_recommended ? '★ ' : '' %><%= race.name %>
 				</option>
 				<% }) %>
 
 			</select>
+
+			<p id="race-status" class="race-status" role="status" aria-live="polite">
+				Select a race to view its campaign availability.
+			</p>
+
 		</div>
 
 		<div class="form-field">

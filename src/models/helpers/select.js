@@ -105,21 +105,54 @@ const getAlignments = async () => {
 };
 
 // Get character info table data
-const getRaces = async () => {
+const getRaces = async (campaignId) => {
 	const { rows } = await db.query(`
-    SELECT id, race_name AS name
-    FROM race
-    ORDER BY race_name ASC
-  `);
+		SELECT
+      r.id,
+      r.race_name AS name,
+      r.source,
+      r.is_other,
+
+			COALESCE(crs.limited, r.limited) AS limited,
+      COALESCE(crs.remaining, r.remaining) AS remaining,
+      COALESCE(crs.prejudiced, r.prejudiced) AS prejudiced,
+      COALESCE(crs.is_recommended, r.is_recommended) AS is_recommended
+
+		FROM race AS r
+    LEFT JOIN campaign_race_settings AS crs
+      ON crs.race_id = r.id
+      AND crs.campaign_id = $1
+    ORDER BY
+      r.source ASC NULLS LAST,
+      r.race_name ASC
+  `, [campaignId]);
 	return rows;
 };
 
-const getClasses = async () => {
+const getClasses = async (campaignId) => {
 	const { rows } = await db.query(`
-    SELECT id, class_name AS name
-    FROM classes
-    ORDER BY class_name ASC
-  `);
+    SELECT
+      c.id,
+      c.class_name AS name,
+      c.source,
+      c.class_type,
+      c.magic_type,
+      c.caster_spontaneous,
+      c.has_companion,
+
+      COALESCE(
+        ccs.is_recommended,
+        c.is_recommended
+      ) AS is_recommended
+
+    FROM classes AS c
+    LEFT JOIN campaign_class_settings AS ccs
+      ON ccs.class_id = c.id
+      AND ccs.campaign_id = $1
+    ORDER BY
+      c.source ASC NULLS LAST,
+      c.class_name ASC
+  `, [campaignId]);
 	return rows;
 };
 

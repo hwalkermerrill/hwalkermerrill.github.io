@@ -17,3 +17,26 @@
 	color: transparent;
 	pointer-events: none;
 }
+
+/* Campaign Race Availability */
+.race-status {
+	margin-top: var(--spacing-sm);
+	font-size: var(--font-size-caption);
+	color: var(--color-text-muted);
+}
+
+.race-status[data-status="good"] {
+	color: var(--color-text);
+}
+
+.race-status[data-status="recommended"] {
+	color: var(--color-friendly);
+}
+
+.race-status[data-status="limited"] {
+	color: var(--color-unfriendly);
+}
+
+.race-status[data-status="unavailable"] {
+	color: var(--color-hostile);
+}

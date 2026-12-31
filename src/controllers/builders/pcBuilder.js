@@ -92,8 +92,8 @@ async function loadFormData(campaignId) {
 	const companions = await getCompanionByCampaign(campaignId);
 	const campaign_traits = await getCampaignTraits(campaignId);
 	const active_status = await getActiveStatus();
-	const races = await getRaces();
-	const classes = await getClasses();
+	const races = await getRaces(campaignId);
+	const classes = await getClasses(campaignId);
 	const religions = await getReligions();
 	const languages = await getLanguages();
 	const speeds = await getSpeeds();

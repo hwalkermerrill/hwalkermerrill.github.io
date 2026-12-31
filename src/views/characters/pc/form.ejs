@@ -350,6 +350,98 @@
 		// 		addSecretReligion.style.display = "inline-block";
 		// 	});
 		// }
+
+		// Race Filtering
+		const raceSelect = document.getElementById("race_id");
+		const raceStatus = document.getElementById("race-status");
+		const raceSourceFilter = document.getElementById("race-source-filter");
+		const raceRecommendedOnly = document.getElementById("race-recommended-only");
+		const raceShowLimited = document.getElementById("race-show-limited");
+		const raceShowForbidden = document.getElementById("race-show-forbidden");
+
+		if (raceSelect && raceSourceFilter && raceRecommendedOnly && raceShowLimited && raceShowForbidden) {
+			const allRaces = Array.from(raceSelect.options).filter(option => option.value !== "")
+				.map(option => ({
+					id: option.value,
+					name: option.textContent.trim(),
+					source: option.dataset.source,
+					recommended: option.dataset.recommended === "true",
+					limited: option.dataset.limited === "true",
+					remaining: Number(option.dataset.remaining)
+				}));
+
+			let selectedRaceId = raceSelect.value;
+
+			function updateRaceStatus() {
+				if (!raceStatus) return;
+
+				const selectedRace = allRaces.find(race => race.id === selectedRaceId);
+				if (!selectedRace) {
+					raceStatus.textContent =
+						"Select a race to view its campaign availability.";
+					raceStatus.dataset.status = "";
+					return;
+				}
+
+				const unavailable = selectedRace.limited && selectedRace.remaining <= 0;
+				let status;
+
+				// Priority: Unavailable > Recommended > Limited > Good
+				if (unavailable) {
+					status = "unavailable";
+				} else if (selectedRace.recommended) {
+					status = "recommended";
+				} else if (selectedRace.limited) {
+					status = "limited";
+				} else {
+					status = "good";
+				}
+
+				raceStatus.dataset.status = status;
+				raceStatus.textContent = `This is a ${status} race for this campaign.`;
+			}
+
+			function updateRaceOptions() {
+				const source = raceSourceFilter.value;
+				const recommendedOnly = raceRecommendedOnly.checked;
+				const showLimited = raceShowLimited.checked;
+				const showForbidden = raceShowForbidden.checked;
+				const filteredRaces = allRaces.filter(race => {
+
+					// Preserve the currently selected race.
+					if (race.id === selectedRaceId) return true;
+
+					const sourceMatch = source === "all" || race.source === source;
+					const recommendedMatch = !recommendedOnly || race.recommended;
+					const forbidden = race.limited && race.remaining <= 0;
+					const limited = race.limited && race.remaining > 0;
+					const availabilityMatch = (!forbidden && !limited) || (limited && showLimited) || (forbidden && showForbidden);
+
+					return sourceMatch && recommendedMatch && availabilityMatch;
+				});
+
+				raceSelect.replaceChildren();
+				raceSelect.add(new Option("Select Race", ""));
+				filteredRaces.forEach(race => {
+					raceSelect.add(new Option(race.name, race.id));
+				});
+				raceSelect.value = selectedRaceId;
+
+				updateRaceStatus();
+			}
+
+			raceSelect.addEventListener("change", () => {
+				selectedRaceId = raceSelect.value;
+				updateRaceStatus();
+			});
+
+			raceSourceFilter.addEventListener("change", updateRaceOptions);
+			raceRecommendedOnly.addEventListener("change", updateRaceOptions);
+			raceShowLimited.addEventListener("change", updateRaceOptions);
+			raceShowForbidden.addEventListener("change", updateRaceOptions);
+
+			updateRaceOptions();
+		}
 	});
 
 	// Formatting Buttons
