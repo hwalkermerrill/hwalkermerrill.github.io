@@ -93,6 +93,22 @@
 	}
 }
 
+/* Inline filter checkboxes */
+.filter-checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--spacing-sm);
+	cursor: pointer;
+}
+
+.filter-checkbox input[type="checkbox"] {
+	display: inline-block;
+	width: auto;
+	height: auto;
+	margin: 0;
+	flex: 0 0 auto;
+}
+
 .gallery-row {
 	display: flex;
 	flex-wrap: wrap;

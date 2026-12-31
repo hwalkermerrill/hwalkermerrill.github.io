@@ -79,6 +79,7 @@
 		const addClass = document.getElementById("add-class");
 		const removeClass = document.getElementById("remove-class");
 		const classContainer = document.getElementById("class-container");
+		const classRowTemplate = document.getElementById("class-row-template");
 
 		// Speed
 		const addMovement = document.getElementById("add-movement");
@@ -120,42 +121,18 @@
 		});
 
 		addClass?.addEventListener("click", () => {
+			if (!classContainer || !classRowTemplate) return;
+
 			const index = classContainer.children.length;
-			const row = document.createElement("div");
-			row.className = "class-row";
-			row.innerHTML = `
-				<div class="form-row">
+			const fragment = classRowTemplate.content.cloneNode(true);
+			const row = fragment.querySelector(".class-row");
 
-					<div class="form-field">
+			row.querySelector('[data-field="class_id"]').name = `classes[${index}][class_id]`;
+			row.querySelector('[data-field="class_level"]').name = `classes[${index}][class_level]`;
+			row.querySelector('[data-field="archetypes"]').name = `classes[${index}][archetypes]`;
 
-						<label>Class</label>
-						<select name="classes[${index}][class_id]">
-
-							<option value="">	Select Class </option>
-
-							<% classes.forEach(cls => { %>
-								<option value="<%= cls.id %>">
-									<%= cls.name %>
-								</option>
-							<% }) %>
-
-						</select>
-
-					</div>
-
-					<div class="form-field">
-						<label>Level</label>
-						<input type="number" min="1" value="1" name="classes[${index}][class_level]">
-					</div>
-
-				</div>
-
-				<div class="form-field">
-					<label>Archetypes</label>
-					<input type="text" name="classes[${index}][archetypes]" placeholder="List your archetypes here. If your class serves a specific diety, append 'of x deity' here">
-				</div>
-			`;
-			classContainer.appendChild(row);
+			classContainer.appendChild(fragment);
+			updateClassRow(classContainer.lastElementChild);
 		});
 
 		addMovement?.addEventListener("click", () => {
@@ -403,9 +380,9 @@
 
 			function updateRaceOptions() {
 				const source = raceSourceFilter.value;
-				const recommendedOnly = raceRecommendedOnly.checked;
-				const showLimited = raceShowLimited.checked;
-				const showForbidden = raceShowForbidden.checked;
+				const recommendedOnly = raceRecommendedOnly.getAttribute("aria-pressed") === "true";
+				const showLimited = raceShowLimited.getAttribute("aria-pressed") === "true";
+				const showForbidden = raceShowForbidden.getAttribute("aria-pressed") === "true";
 				const filteredRaces = allRaces.filter(race => {
 
 					// Preserve the currently selected race.
@@ -436,12 +413,116 @@
 			});
 
 			raceSourceFilter.addEventListener("change", updateRaceOptions);
-			raceRecommendedOnly.addEventListener("change", updateRaceOptions);
-			raceShowLimited.addEventListener("change", updateRaceOptions);
-			raceShowForbidden.addEventListener("change", updateRaceOptions);
+
+			function toggleRaceFilter(button) {
+				const pressed = button.getAttribute("aria-pressed") === "true";
+				button.setAttribute("aria-pressed", String(!pressed));
+				updateRaceOptions();
+			}
+
+			raceRecommendedOnly.addEventListener("click", () => { toggleRaceFilter(raceRecommendedOnly); });
+			raceShowLimited.addEventListener("click", () => { toggleRaceFilter(raceShowLimited); });
+			raceShowForbidden.addEventListener("click", () => { toggleRaceFilter(raceShowForbidden); });
 
 			updateRaceOptions();
 		}
+
+		// Class Filtering
+		const allClasses = [];
+
+		if (classRowTemplate) {
+			const templateSelect = classRowTemplate.content.querySelector(".class-select");
+
+			if (templateSelect) {
+				templateSelect.querySelectorAll("option[value]:not([value=''])").forEach(option => {
+					allClasses.push({
+						id: option.value,
+						name: option.textContent.trim().replace(/^★\s*/, ""),
+						source: option.dataset.source || "",
+						classType: option.dataset.classType || "",
+						magicType: option.dataset.magicType || "",
+						recommended: option.dataset.recommended === "true",
+						spontaneous: option.dataset.spontaneous === "true",
+						hasCompanion: option.dataset.hasCompanion === "true"
+					});
+				});
+			}
+		}
+
+		// Update the available classes for one specific row.
+		function updateClassRow(row) {
+
+			const classSelect = row.querySelector(".class-select");
+			const sourceFilter = row.querySelector(".class-source-filter");
+			const typeFilter = row.querySelector(".class-type-filter");
+			const magicFilter = row.querySelector(".class-magic-filter");
+			const recommendedFilter = row.querySelector(".class-recommended-filter");
+			const spontaneousFilter = row.querySelector(".class-spontaneous-filter");
+			const companionFilter = row.querySelector(".class-companion-filter");
+
+			if (!classSelect || !sourceFilter || !typeFilter || !magicFilter || !recommendedFilter || !spontaneousFilter || !companionFilter) { return; }
+
+			// Preserve this row's selected class.
+			const selectedClassId = classSelect.value;
+			const filteredClasses = allClasses.filter(cls => {
+
+				// Never hide the currently selected class.
+				if (cls.id === selectedClassId) { return true; }
+
+				const sourceMatch = sourceFilter.value === "all" || cls.source === sourceFilter.value;
+				const typeMatch = typeFilter.value === "all" || cls.classType === typeFilter.value;
+				const magicMatch = magicFilter.value === "all" || cls.magicType === magicFilter.value;
+				const recommendedMatch = recommendedFilter.getAttribute("aria-pressed") !== "true" || cls.recommended;
+				const spontaneousMatch = spontaneousFilter.getAttribute("aria-pressed") !== "true" || cls.spontaneous;
+				const companionMatch = companionFilter.getAttribute("aria-pressed") !== "true" || cls.hasCompanion;
+
+				return (sourceMatch && typeMatch && magicMatch && recommendedMatch && spontaneousMatch && companionMatch);
+			});
+
+			// Rebuild the dropdown.
+			classSelect.replaceChildren();
+			classSelect.add(new Option("Select Class", ""));
+
+			filteredClasses.forEach(cls => {
+				const label = cls.recommended ? `★ ${cls.name}` : cls.name;
+				classSelect.add(new Option(label, cls.id));
+			});
+
+			// Restore the previous selection.
+			classSelect.value = selectedClassId;
+		}
+
+		// Initialize every existing class row.
+		function initializeClassRows() {
+			if (!classContainer) return;
+
+			classContainer.querySelectorAll(".class-row").forEach(row => {
+				updateClassRow(row);
+			});
+		}
+
+		// Apply filtering only to the row whose filters changed.
+		classContainer?.addEventListener("change", event => {
+			if (event.target.matches(
+				".class-source-filter, .class-type-filter, .class-magic-filter"
+			)) {
+				const row = event.target.closest(".class-row");
+				if (row) { updateClassRow(row); }
+			}
+		});
+		classContainer?.addEventListener("click", event => {
+			const button = event.target.closest(".class-filter-toggle");
+			if (!button || !classContainer.contains(button)) return;
+
+			const pressed = button.getAttribute("aria-pressed") === "true";
+			button.setAttribute("aria-pressed", String(!pressed));
+			const row = button.closest(".class-row");
+
+			if (row) updateClassRow(row);
+		});
+
+		// Initialize existing rows once.
+		initializeClassRows();
 	});
 
 	// Formatting Buttons

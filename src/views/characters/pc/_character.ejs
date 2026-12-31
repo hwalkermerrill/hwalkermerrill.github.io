@@ -12,6 +12,10 @@
 				<% [...new Set(races.map(r => r.source).filter(Boolean))].forEach(source => { %>
 				<option value="<%= source %>"><%= source %></option>
 				<% }) %>
+
+				<% if (races.some(r => r.source == null)) { %>
+				<option value="monster">Monster</option>
+				<% } %>
 			</select>
 		</div>
 
@@ -22,7 +26,7 @@
 				<option value=""> Select Race </option>
 
 				<% races.forEach(race => { %>
-				<option value="<%= race.id %>" data-source="<%= race.source || '' %>"
+				<option value="<%= race.id %>" data-source="<%= race.source || 'monster' %>"
 					data-recommended="<%= race.is_recommended %>" data-limited="<%= race.limited %>"
 					data-remaining="<%= race.remaining %>" <%= pc && Number(pc.race_id) === Number(race.id)
             ? "selected"
@@ -44,6 +48,23 @@
 			<textarea id="race_traits" name="race_traits" rows="5"
 				placeholder="Record Racial Heritages or Traits Here"><%= pc?.race_traits || '' %></textarea>
 		</div>
+
+	</div>
+
+	<!-- Race Filters -->
+	<div class="form-row race-filter-options">
+
+		<button type="button" id="race-recommended-only" class="btn race-filter-toggle" aria-pressed="false">
+			Recommended Only
+		</button>
+
+		<button type="button" id="race-show-limited" class="btn race-filter-toggle" aria-pressed="true">
+			Include Limited
+		</button>
+
+		<button type="button" id="race-show-forbidden" class="btn race-filter-toggle" aria-pressed="false">
+			Include Unavailable
+		</button>
 
 	</div>
 
@@ -158,7 +179,8 @@
 
 	<div class="form-field">
 		<label> Campaign Trait Description </label>
-		<textarea id="campaign-trait-description" rows="8" readonly></textarea>
+		<textarea id="campaign-trait-description" rows="8" readonly
+			placeholder="Once selected, any campaign trait-specific descriptions will appear here."></textarea>
 	</div>
 
 	<!-- Languages -->
@@ -196,14 +218,18 @@
 
 				<div class="form-field">
 					<label>Class</label>
-					<select name="classes[<%= index %>][class_id]">
+					<select name="classes[<%= index %>][class_id]" class="class-select">
 
 						<option value=""> Select Class </option>
 
 						<% classes.forEach(classOption => { %>
-						<option value="<%= classOption.id %>"
-							<%= Number(classOption.id) === Number(cls.class_id) ? "selected" : "" %>>
-							<%= classOption.name %>
+						<option value="<%= classOption.id %>" data-source="<%= classOption.source || '' %>"
+							data-class-type="<%= classOption.class_type || '' %>"
+							data-magic-type="<%= classOption.magic_type || '' %>" data-recommended="<%= classOption.is_recommended %>"
+							data-spontaneous="<%= classOption.caster_spontaneous %>"
+							data-has-companion="<%= classOption.has_companion %>" <%= Number(classOption.id) === Number(cls.class_id)
+              ? "selected" : "" %>>
+							<%= classOption.is_recommended ? '★ ' : '' %><%= classOption.name %>
 						</option>
 						<% }) %>
 
@@ -215,17 +241,189 @@
 					<input type="number" min="1" name="classes[<%= index %>][class_level]" value="<%= cls.class_level || 1 %>">
 				</div>
 
+				<div class="form-field">
+					<label>Source</label>
+
+					<select class="class-source-filter">
+						<option value="all">All Sources</option>
+
+						<% [...new Set(classes.map(c => c.source).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(source => { %>
+						<option value="<%= source %>"><%= source %></option>
+						<% }) %>
+					</select>
+				</div>
+
 			</div>
+
+			<details class="class-filter-details">
+				<summary>More Filters</summary>
+
+				<div class="form-row">
+
+					<div class="form-field">
+						<label>Class Type</label>
+
+						<select class="class-type-filter">
+							<option value="all">All Types</option>
+
+							<% [...new Set(classes.map(c => c.class_type).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(type => { %>
+							<option value="<%= type %>"><%= type %></option>
+							<% }) %>
+						</select>
+					</div>
+
+					<div class="form-field">
+						<label>Magic Type</label>
+
+						<select class="class-magic-filter">
+							<option value="all">All Magic Types</option>
+
+							<% [...new Set(classes.map(c => c.magic_type).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(type => { %>
+							<option value="<%= type %>"><%= type %></option>
+							<% }) %>
+						</select>
+					</div>
+
+				</div>
+
+				<!-- Class Toggle Filters -->
+				<br>
+				<div class="form-row class-filter-options">
+
+					<button type="button" class="btn class-filter-toggle class-recommended-filter" aria-pressed="false">
+						Recommended Only
+					</button>
+
+					<button type="button" class="btn class-filter-toggle class-spontaneous-filter" aria-pressed="false">
+						Spontaneous
+					</button>
+
+					<button type="button" class="btn class-filter-toggle class-companion-filter" aria-pressed="false">
+						Companions
+					</button>
+
+				</div>
+
+			</details>
 
 			<div class="form-field">
 				<label>Archetypes</label>
-				<input type="text" name="classes[<%= index %>][archetypes]" value="<%= cls.archetype_name || '' %>">
+				<input type="text" name="classes[<%= index %>][archetypes]"
+					placeholder="Enter the names of any archetypes you have chosen for this class."
+					value="<%= cls.archetype_name || '' %>">
 			</div>
 
 		</div>
 		<% }) %>
 		<% } %>
 	</div>
+
+	<!-- Template for dynamically added classes -->
+	<template id="class-row-template">
+		<div class="class-row">
+
+			<div class="form-row">
+
+				<div class="form-field">
+					<label>Class</label>
+					<select class="class-select" data-field="class_id">
+
+						<option value="">Select Class</option>
+
+						<% classes.forEach(classOption => { %>
+						<option value="<%= classOption.id %>" data-source="<%= classOption.source || '' %>"
+							data-class-type="<%= classOption.class_type || '' %>"
+							data-magic-type="<%= classOption.magic_type || '' %>" data-recommended="<%= classOption.is_recommended %>"
+							data-spontaneous="<%= classOption.caster_spontaneous %>"
+							data-has-companion="<%= classOption.has_companion %>">
+							<%= classOption.is_recommended ? '★ ' : '' %><%= classOption.name %>
+						</option>
+						<% }) %>
+
+					</select>
+				</div>
+
+				<div class="form-field">
+					<label>Level</label>
+					<input type="number" min="1" value="1" data-field="class_level">
+				</div>
+
+				<div class="form-field">
+					<label>Source</label>
+					<select class="class-source-filter">
+						<option value="all">All Sources</option>
+
+						<% [...new Set(classes.map(c => c.source).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(source => { %>
+						<option value="<%= source %>"><%= source %></option>
+						<% }) %>
+					</select>
+				</div>
+
+			</div>
+
+			<details class="class-filter-details">
+				<summary>More Filters</summary>
+
+				<div class="form-row">
+
+					<div class="form-field">
+						<label>Class Type</label>
+						<select class="class-type-filter">
+							<option value="all">All Types</option>
+
+							<% [...new Set(classes.map(c => c.class_type).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(type => { %>
+							<option value="<%= type %>"><%= type %></option>
+							<% }) %>
+						</select>
+					</div>
+
+					<div class="form-field">
+						<label>Magic Type</label>
+						<select class="class-magic-filter">
+							<option value="all">All Magic Types</option>
+
+							<% [...new Set(classes.map(c => c.magic_type).filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(type => { %>
+							<option value="<%= type %>"><%= type %></option>
+							<% }) %>
+						</select>
+					</div>
+
+				</div>
+
+				<div class="form-row">
+
+					<div class="form-field">
+						<label>
+							<input type="checkbox" class="class-recommended-filter">
+							Recommended Only
+						</label>
+					</div>
+
+					<div class="form-field">
+						<label>
+							<input type="checkbox" class="class-spontaneous-filter">
+							Spontaneous Casters Only
+						</label>
+					</div>
+
+					<div class="form-field">
+						<label>
+							<input type="checkbox" class="class-companion-filter">
+							Classes with Companions Only
+						</label>
+					</div>
+
+				</div>
+
+			</details>
+
+			<div class="form-field">
+				<label>Archetypes</label>
+				<input type="text" data-field="archetypes" placeholder="List your archetypes here.">
+			</div>
+
+		</div>
+	</template>
 
 	<!-- Class Buttons -->
 	<button type="button" class="btn fmt-btn" id="add-class">
