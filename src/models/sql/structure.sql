@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS race (
   race_name VARCHAR(50) UNIQUE NOT NULL,
   source VARCHAR(50), -- Core, Standard, Advanced, Other, Monstrous, Null (is_other),
   limited BOOLEAN NOT NULL DEFAULT TRUE,
-  remaining INTEGER NOT NULL DEFAULT 1,
+  remaining INTEGER NOT NULL DEFAULT 0,
   prejudiced BOOLEAN NOT NULL DEFAULT FALSE,
   is_recommended BOOLEAN NOT NULL DEFAULT FALSE,
 	is_other BOOLEAN NOT NULL DEFAULT FALSE

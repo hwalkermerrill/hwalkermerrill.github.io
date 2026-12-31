@@ -779,3 +779,113 @@ WHERE LOWER(r.religion_name) IN (
 ON CONFLICT (campaign_id, religion_id)
 DO UPDATE SET
     is_recommended = EXCLUDED.is_recommended;
+
+-- Campaign 18: Recommended Classes
+INSERT INTO campaign_class_settings (
+    campaign_id,
+    class_id,
+    is_recommended
+)
+SELECT
+    18,
+    c.id,
+    TRUE
+FROM classes AS c
+WHERE LOWER(c.class_name) IN (
+    'paladin',
+    'cleric',
+    'inquisitor',
+    'oracle',
+    'druid',
+    'cavalier',
+    'ranger'
+)
+ON CONFLICT (campaign_id, class_id)
+DO UPDATE SET
+    is_recommended = EXCLUDED.is_recommended;
+
+-- Campaign 18: Race Availability
+WITH race_rules (race_name, limited, remaining) AS (
+    VALUES
+
+    -- Unlimited
+    ('Human', FALSE, 1),
+    ('Half-Elf', FALSE, 1),
+    ('Half-Orc', FALSE, 1),
+    ('Halfling', FALSE, 1),
+    ('Elf', FALSE, 1),
+    ('Dwarf', FALSE, 1),
+    ('Gnome', FALSE, 1),
+    ('Tiefling', FALSE, 1),
+    ('Catfolk', FALSE, 1),
+    ('Ratfolk', FALSE, 1),
+    ('Kitsune', FALSE, 1),
+    ('Kobold', FALSE, 1),
+
+    -- Limited
+    ('Aasimar', TRUE, 1),
+    ('Suli', TRUE, 1),
+    ('Oread', TRUE, 1),
+    ('Sylph', TRUE, 1),
+    ('Ifrit', TRUE, 1),
+    ('Undine', TRUE, 1),
+    ('Dhampir', TRUE, 1),
+    ('Skinwalker', TRUE, 1),
+    ('Tengu', TRUE, 1),
+    ('Vine Leshy', TRUE, 1),
+    ('Vishkanya', TRUE, 1),
+
+    -- Very Limited
+    ('Android', TRUE, 1),
+    ('Changeling', TRUE, 1),
+    ('Duskwalker', TRUE, 1),
+    ('Fetchling', TRUE, 1),
+    ('Gathlain', TRUE, 1),
+    ('Hobgoblin', TRUE, 1),
+    ('Samsaran', TRUE, 1)
+)
+
+INSERT INTO campaign_race_settings (
+    campaign_id,
+    race_id,
+    limited,
+    remaining
+)
+SELECT
+    18,
+    r.id,
+    rr.limited,
+    rr.remaining
+FROM race_rules rr
+LEFT JOIN race r
+    ON LOWER(r.race_name) = LOWER(rr.race_name)
+
+ON CONFLICT (campaign_id, race_id)
+DO UPDATE SET
+    limited = EXCLUDED.limited,
+    remaining = EXCLUDED.remaining;
+
+-- Campaign 18: Recommended Races
+INSERT INTO campaign_race_settings (
+    campaign_id,
+    race_id,
+    is_recommended
+)
+SELECT
+    18,
+    r.id,
+    TRUE
+FROM race r
+WHERE LOWER(r.race_name) IN (
+    'human',
+    'dwarf',
+    'tiefling',
+    'aasimar',
+    'elf',
+    'half-elf',
+    'half-orc'
+)
+
+ON CONFLICT (campaign_id, race_id)
+DO UPDATE SET
+    is_recommended = EXCLUDED.is_recommended;
