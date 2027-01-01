@@ -380,6 +380,8 @@
 		const raceRecommendedOnly = document.getElementById("race-recommended-only");
 		const raceShowLimited = document.getElementById("race-show-limited");
 		const raceShowForbidden = document.getElementById("race-show-forbidden");
+		const raceOtherWrapper = document.getElementById("race-other-wrapper");
+		const raceOtherInput = document.getElementById("race_other");
 
 		if (raceSelect && raceSourceFilter && raceRecommendedOnly && raceShowLimited && raceShowForbidden) {
 			const allRaces = Array.from(raceSelect.options).filter(option => option.value !== "")
@@ -389,7 +391,8 @@
 					source: option.dataset.source,
 					recommended: option.dataset.recommended === "true",
 					limited: option.dataset.limited === "true",
-					remaining: Number(option.dataset.remaining)
+					remaining: Number(option.dataset.remaining),
+					isOther: option.dataset.isOther === "true"
 				}));
 
 			let selectedRaceId = raceSelect.value;
@@ -421,6 +424,16 @@
 
 				raceStatus.dataset.status = status;
 				raceStatus.textContent = `This is a ${status} race for this campaign.`;
+			}
+
+			function updateRaceOther() {
+				if (!raceOtherWrapper || !raceOtherInput) return;
+
+				const selectedRace = allRaces.find(race => race.id === raceSelect.value);
+				const isOther = selectedRace?.isOther === true;
+
+				raceOtherWrapper.hidden = !isOther;
+				raceOtherInput.required = false;
 			}
 
 			function updateRaceOptions() {
@@ -455,6 +468,7 @@
 			raceSelect.addEventListener("change", () => {
 				selectedRaceId = raceSelect.value;
 				updateRaceStatus();
+				updateRaceOther();
 			});
 
 			raceSourceFilter.addEventListener("change", updateRaceOptions);
@@ -470,6 +484,7 @@
 			raceShowForbidden.addEventListener("click", () => { toggleRaceFilter(raceShowForbidden); });
 
 			updateRaceOptions();
+			updateRaceOther();
 		}
 
 		// Class Filtering

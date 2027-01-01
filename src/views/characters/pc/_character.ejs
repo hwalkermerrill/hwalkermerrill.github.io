@@ -28,7 +28,7 @@
 				<% races.forEach(race => { %>
 				<option value="<%= race.id %>" data-source="<%= race.source || 'monster' %>"
 					data-recommended="<%= race.is_recommended %>" data-limited="<%= race.limited %>"
-					data-remaining="<%= race.remaining %>" <%= pc && Number(pc.race_id) === Number(race.id)
+					data-is-other="<%= race.is_other %>" data-remaining="<%= race.remaining %>" <%= pc && Number(pc.race_id) === Number(race.id)
             ? "selected"
             : "" %>>
 					<%= race.is_recommended ? '★ ' : '' %><%= race.name %>
@@ -49,6 +49,14 @@
 				placeholder="Record Racial Heritages or Traits Here"><%= pc?.race_traits || '' %></textarea>
 		</div>
 
+	</div>
+
+	<!-- Other Race Text Box -->
+	<div class="form-field" id="race-other-wrapper" hidden>
+		<label for="race_other">Specify Race</label>
+
+		<input type="text" id="race_other" name="race_other" maxlength="255"
+			placeholder="Enter the specific race or creature" value="<%= pc.race_other || '' %>">
 	</div>
 
 	<!-- Race Filters -->

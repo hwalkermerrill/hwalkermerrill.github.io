@@ -38,48 +38,6 @@ function editPermissionCheck(user, character) {
 	return (fullPermission(user) || ownsCharacter(user, character))
 }
 
-// Validate a companion's requested PC association.
-async function validateCompanionPc(user, requestedPcId, existingPcId = null) {
-
-	// Case: No PC association requested.
-	if (requestedPcId === "" || requestedPcId === null) {
-		return { valid: true, pcId: null };
-	}
-
-	// Case: Reject missing, malformed, or non-positive IDs.
-	if (typeof requestedPcId !== "string" || !/^[1-9]\d*$/.test(requestedPcId)) {
-		return { valid: false, pcId: null };
-	}
-
-	const pcId = Number(requestedPcId);
-
-	if (!Number.isSafeInteger(pcId)) {
-		return { valid: false, pcId: null };
-	}
-
-	const pc = await getPcById(pcId);
-
-	if (!pc) {
-		return { valid: false, pcId: null };
-	}
-
-	// Preserve an existing association even if ownership has changed.
-	if (existingPcId !== null && pcId === Number(existingPcId)) {
-		return { valid: true, pcId };
-	}
-
-	// Moderators and GMs may associate any existing PC.
-	if (limitedPermission(user)) {
-		return { valid: true, pcId };
-	}
-
-	// Ordinary users may associate only PCs they own.
-	return {
-		valid: ownsCharacter(user, pc),
-		pcId
-	};
-}
-
 // --- Helpers ---
 async function loadCampaigns() {
 	const campaigns = await getCampaigns();
@@ -147,6 +105,48 @@ function validateGalleryUrls(req) {
 	}
 }
 
+// Validate a companion's requested PC association.
+async function validateCompanionPc(user, requestedPcId, existingPcId = null) {
+
+	// Case: No PC association requested.
+	if (requestedPcId === "" || requestedPcId === null) {
+		return { valid: true, pcId: null };
+	}
+
+	// Case: Reject missing, malformed, or non-positive IDs.
+	if (typeof requestedPcId !== "string" || !/^[1-9]\d*$/.test(requestedPcId)) {
+		return { valid: false, pcId: null };
+	}
+
+	const pcId = Number(requestedPcId);
+
+	if (!Number.isSafeInteger(pcId)) {
+		return { valid: false, pcId: null };
+	}
+
+	const pc = await getPcById(pcId);
+
+	if (!pc) {
+		return { valid: false, pcId: null };
+	}
+
+	// Preserve an existing association even if ownership has changed.
+	if (existingPcId !== null && pcId === Number(existingPcId)) {
+		return { valid: true, pcId };
+	}
+
+	// Moderators and GMs may associate any existing PC.
+	if (limitedPermission(user)) {
+		return { valid: true, pcId };
+	}
+
+	// Ordinary users may associate only PCs they own.
+	return {
+		valid: ownsCharacter(user, pc),
+		pcId
+	};
+}
+
 function normalizeToArray(value) {
 
 	if (!value) {
@@ -155,6 +155,10 @@ function normalizeToArray(value) {
 
 	return Array.isArray(value)
 		? value : [value];
+}
+
+function normalizeRaceOther(value) {
+	return typeof value === "string" ? value : null;
 }
 
 // --- Dashboard Controller Function ---
@@ -640,7 +644,8 @@ async function submitPcCharacterEdit(req, res) {
 	try {
 		await updateCharacterRace("pc", pcId, {
 			race_id: req.body.race_id,
-			race_traits: req.body.race_traits
+			race_traits: req.body.race_traits,
+			race_other: normalizeRaceOther(req.body.race_other)
 		});
 		await updateCharacterReligion("pc", pcId, {
 			religion_id: req.body.religion_id,
@@ -1166,7 +1171,8 @@ async function submitCompanionCharacterEdit(req, res) {
 	try {
 		await updateCharacterRace("companion", companionId, {
 			race_id: req.body.race_id,
-			race_traits: req.body.race_traits
+			race_traits: req.body.race_traits,
+			race_other: normalizeRaceOther(req.body.race_other)
 		});
 		await updateCharacterReligion("companion", companionId, {
 			religion_id: req.body.religion_id,

@@ -89,3 +89,7 @@
 	outline: var(--outline-width) solid var(--color-accent);
 	outline-offset: 2px;
 }
+
+#race-other-wrapper[hidden] {
+	display: none;
+}

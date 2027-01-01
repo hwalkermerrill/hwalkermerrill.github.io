@@ -161,6 +161,8 @@ function normalizeCharacter(row, type) {
 	const unlocked_boons = computeUnlockedBoons(att);
 
 	const class_string = computeClassString(row.classes || []);
+	const race_display = row.race_is_other && row.race_other ? `${row.race_other}` : row.race_name || null;
+	const characterDetails = [race_display, class_string].filter(Boolean).join(" ");
 	const { main_image, hover_image } = extractGalleryImages(row.gallery);
 	const merchant = Array.isArray(row.merchant) ? row.merchant[0] : row.merchant || null;
 	const religion = row.religions?.[0] || null;
@@ -176,7 +178,7 @@ function normalizeCharacter(row, type) {
 		name,
 		subtitles: [
 			...subtitles,
-			...(class_string ? [class_string] : [])
+			...(characterDetails ? [characterDetails] : [])
 		],
 		highest_title,
 		class_string,
@@ -242,8 +244,8 @@ const charactersPage = async (req, res) => {
 
 		// Companions
 		const compPending = companions.filter(i => i.active_status_id === 1);
-		const compActive = companions.filter(i => i.active_status_id === 2 && i.is_identified);
-		const compUnidentified = companions.filter(i => i.active_status_id === 2 && !i.is_identified);
+		const compActive = companions.filter(i => i.active_status_id === 2);
+		const compUnidentified = [];
 		const compRetired = companions.filter(i => i.active_status_id === 3);
 		const compDead = companions.filter(i => i.active_status_id === 4);
 

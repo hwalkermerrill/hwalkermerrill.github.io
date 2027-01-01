@@ -470,6 +470,8 @@ function buildCharacterQuery({ type, whereClause }) {
       ${SELECT_SOCIAL_OBJECT(type)},
       ${SELECT_GALLERY_AGG},
 
+			${type !== "faction" ? "race.race_name, race.is_other AS race_is_other," : "NULL AS race_name, NULL AS race_is_other,"}
+
 			${type === "pc" ? SELECT_CAMPAIGN_TRAIT_OBJECT : "NULL AS campaign_trait"},
       ${type === "pc" || type === "companion" || type === "npc" ? SELECT_TITLES_AGG : "NULL AS titles"},
       ${type === "pc" || type === "companion" || type === "npc" ? SELECT_LANGUAGES_AGG : "NULL AS languages"},
@@ -489,6 +491,8 @@ function buildCharacterQuery({ type, whereClause }) {
 
     ${SOCIAL_JOIN(type)}
     ${GALLERY_JOIN(type)}
+
+		${type !== "faction" ? "LEFT JOIN race ON race.id = character.race_id" : ""}
     
 		${type === "pc" ? CAMPAIGN_TRAIT_JOIN : ""}
     ${type === "pc" || type === "companion" || type === "npc" ? TITLES_JOIN(type) : ""}
@@ -510,6 +514,7 @@ function buildCharacterQuery({ type, whereClause }) {
     GROUP BY
       character.id,
       ${SOCIAL_GROUP_BY(type)}
+			${type !== "faction" ? ", race.id" : ""}
 
     ORDER BY character.${type}_name ASC;
   `;
@@ -620,18 +625,24 @@ const updateCharacterReligion = async (type, characterId, { religion_id, notes, 
 	]);
 };
 
-const updateCharacterRace = async (type, characterId, { race_id, race_traits }) => {
+const updateCharacterRace = async (type, characterId, { race_id, race_traits, race_other }) => {
 	const table = `${type}_main`;
+
+	const sanitizedOther = typeof race_other === "string"
+		? sanitizeText(race_other).slice(0, 255) || null
+		: null;
 
 	await db.query(`
 		UPDATE ${table}
 		SET
 			race_id = $1,
-			race_traits = $2
-		WHERE id = $3
+			race_traits = $2,
+			race_other = $3
+		WHERE id = $4
 	`, [
 		Number(race_id),
 		sanitizeText(race_traits),
+		sanitizedOther,
 		characterId
 	]);
 };
