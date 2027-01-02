@@ -1064,3 +1064,57 @@ WHERE NOT EXISTS (
 );
 
 COMMIT;
+
+-- NPC Attitude Mass Insert
+-- Campaign 18
+-- Initialize missing NPC attitudes using database defaults.
+
+BEGIN;
+
+WITH npc_id AS (
+  SELECT
+    id,
+    npc_name
+  FROM npc_main
+  WHERE campaign_id = 18
+)
+
+INSERT INTO npc_attitude (
+  npc_id
+)
+
+SELECT
+  n.id
+FROM npc_id AS n
+
+ON CONFLICT (npc_id)
+DO NOTHING;
+
+COMMIT;
+
+-- NPC Social Mass Insert
+-- Campaign 18
+-- Initialize missing NPC social records using database defaults.
+
+BEGIN;
+
+WITH npc_id AS (
+  SELECT
+    id,
+    npc_name
+  FROM npc_main
+  WHERE campaign_id = 18
+)
+
+INSERT INTO npc_social (
+  npc_id
+)
+
+SELECT
+  n.id
+FROM npc_id AS n
+
+ON CONFLICT (npc_id)
+DO NOTHING;
+
+COMMIT;
