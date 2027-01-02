@@ -701,215 +701,366 @@ ON CONFLICT DO NOTHING;
 -- Recommendation Seeds
 -- Recommended languages
 INSERT INTO campaign_language_settings (
-    campaign_id,
-    language_id,
-    is_recommended
+	campaign_id,
+	language_id,
+	is_recommended
 )
 SELECT
-    18,
-    l.id,
-    TRUE
+	18,
+	l.id,
+	TRUE
 FROM languages AS l
 WHERE LOWER(l.language_name) IN (
-    'common',
-    'hallit',
-    'abyssal',
-    'celestial',
-    'draconic',
-    'dwarven',
-    'elven',
-    'halfling',
-    'orc',
-    'undercommon',
-    'aklo',
-    'giant',
-    'ignan',
-    'infernal',
-    'necril',
-    'osiriani',
-    'shadowtongue',
-    'sylvan',
-    'terran'
+	'common',
+	'hallit',
+	'abyssal',
+	'celestial',
+	'draconic',
+	'dwarven',
+	'elven',
+	'halfling',
+	'orc',
+	'undercommon',
+	'aklo',
+	'giant',
+	'ignan',
+	'infernal',
+	'necril',
+	'osiriani',
+	'shadowtongue',
+	'sylvan',
+	'terran'
 )
 ON CONFLICT (campaign_id, language_id)
 DO UPDATE SET
-    is_recommended = EXCLUDED.is_recommended;
+	is_recommended = EXCLUDED.is_recommended;
 
 
 -- Recommended Religions
 INSERT INTO campaign_religion_settings (
-    campaign_id,
-    religion_id,
-    is_recommended
+	campaign_id,
+	religion_id,
+	is_recommended
 )
 SELECT
-    18,
-    r.id,
-    TRUE
+	18,
+	r.id,
+	TRUE
 FROM religions AS r
 WHERE LOWER(r.religion_name) IN (
 
-    -- Crusading Faiths
-    'abadar',
-    'aroden',
-    'asmodeus',
-    'iomedae',
-    'sarenrae',
-    'shelyn',
-    'torag',
+	-- Crusading Faiths
+	'abadar',
+	'aroden',
+	'asmodeus',
+	'iomedae',
+	'sarenrae',
+	'shelyn',
+	'torag',
 
-    -- Sarkorian Faiths
-    'desna',
-    'gorum',
-    'gozreh',
-    'pharasma',
-    'pulura',
+	-- Sarkorian Faiths
+	'desna',
+	'gorum',
+	'gozreh',
+	'pharasma',
+	'pulura',
 
-    -- Other Involved Faiths
-    'angradd',
-    'arqueros',
-    'cayden cailean',
-    'erastil',
-    'irori',
-    'kols',
-    'milani',
-    'ragathiel',
-    'vildeis'
+	-- Other Involved Faiths
+	'angradd',
+	'arqueros',
+	'cayden cailean',
+	'erastil',
+	'irori',
+	'kols',
+	'milani',
+	'ragathiel',
+	'vildeis'
 )
 ON CONFLICT (campaign_id, religion_id)
 DO UPDATE SET
-    is_recommended = EXCLUDED.is_recommended;
+	is_recommended = EXCLUDED.is_recommended;
 
 -- Campaign 18: Recommended Classes
 INSERT INTO campaign_class_settings (
-    campaign_id,
-    class_id,
-    is_recommended
+	campaign_id,
+	class_id,
+	is_recommended
 )
 SELECT
-    18,
-    c.id,
-    TRUE
+	18,
+	c.id,
+	TRUE
 FROM classes AS c
 WHERE LOWER(c.class_name) IN (
-    'paladin',
-    'cleric',
-    'inquisitor',
-    'oracle',
-    'druid',
-    'cavalier',
-    'ranger'
+	'paladin',
+	'cleric',
+	'inquisitor',
+	'oracle',
+	'druid',
+	'cavalier',
+	'ranger'
 )
 ON CONFLICT (campaign_id, class_id)
 DO UPDATE SET
-    is_recommended = EXCLUDED.is_recommended;
+	is_recommended = EXCLUDED.is_recommended;
 
 -- Campaign 18: Race Availability
 WITH race_rules (race_name, limited, remaining) AS (
-    VALUES
+	VALUES
 
-    -- Unlimited
-    ('Human', FALSE, 1),
-    ('Half-Elf', FALSE, 1),
-    ('Half-Orc', FALSE, 1),
-    ('Halfling', FALSE, 1),
-    ('Elf', FALSE, 1),
-    ('Dwarf', FALSE, 1),
-    ('Gnome', FALSE, 1),
-    ('Tiefling', FALSE, 1),
-    ('Catfolk', FALSE, 1),
-    ('Ratfolk', FALSE, 1),
-    ('Kitsune', FALSE, 1),
-    ('Kobold', FALSE, 1),
+	-- Unlimited
+	('Human', FALSE, 1),
+	('Half-Elf', FALSE, 1),
+	('Half-Orc', FALSE, 1),
+	('Halfling', FALSE, 1),
+	('Elf', FALSE, 1),
+	('Dwarf', FALSE, 1),
+	('Gnome', FALSE, 1),
+	('Tiefling', FALSE, 1),
+	('Catfolk', FALSE, 1),
+	('Ratfolk', FALSE, 1),
+	('Kitsune', FALSE, 1),
+	('Kobold', FALSE, 1),
 
-    -- Limited
-    ('Aasimar', TRUE, 1),
-    ('Suli', TRUE, 1),
-    ('Oread', TRUE, 1),
-    ('Sylph', TRUE, 1),
-    ('Ifrit', TRUE, 1),
-    ('Undine', TRUE, 1),
-    ('Dhampir', TRUE, 1),
-    ('Skinwalker', TRUE, 1),
-    ('Tengu', TRUE, 1),
-    ('Vine Leshy', TRUE, 1),
-    ('Vishkanya', TRUE, 1),
+	-- Limited
+	('Aasimar', TRUE, 1),
+	('Suli', TRUE, 1),
+	('Oread', TRUE, 1),
+	('Sylph', TRUE, 1),
+	('Ifrit', TRUE, 1),
+	('Undine', TRUE, 1),
+	('Dhampir', TRUE, 1),
+	('Skinwalker', TRUE, 1),
+	('Tengu', TRUE, 1),
+	('Vine Leshy', TRUE, 1),
+	('Vishkanya', TRUE, 1),
 
-    -- Very Limited
-    ('Android', TRUE, 1),
-    ('Changeling', TRUE, 1),
-    ('Duskwalker', TRUE, 1),
-    ('Fetchling', TRUE, 1),
-    ('Gathlain', TRUE, 1),
-    ('Hobgoblin', TRUE, 1),
-    ('Samsaran', TRUE, 1)
+	-- Very Limited
+	('Android', TRUE, 1),
+	('Changeling', TRUE, 1),
+	('Duskwalker', TRUE, 1),
+	('Fetchling', TRUE, 1),
+	('Gathlain', TRUE, 1),
+	('Hobgoblin', TRUE, 1),
+	('Samsaran', TRUE, 1)
 )
 
 INSERT INTO campaign_race_settings (
-    campaign_id,
-    race_id,
-    limited,
-    remaining
+	campaign_id,
+	race_id,
+	limited,
+	remaining
 )
 SELECT
-    18,
-    r.id,
-    rr.limited,
-    rr.remaining
+	18,
+	r.id,
+	rr.limited,
+	rr.remaining
 FROM race_rules rr
 LEFT JOIN race r
-    ON LOWER(r.race_name) = LOWER(rr.race_name)
+	ON LOWER(r.race_name) = LOWER(rr.race_name)
 
 ON CONFLICT (campaign_id, race_id)
 DO UPDATE SET
-    limited = EXCLUDED.limited,
-    remaining = EXCLUDED.remaining;
+	limited = EXCLUDED.limited,
+	remaining = EXCLUDED.remaining;
 
 -- Campaign 18: Recommended Races
 INSERT INTO campaign_race_settings (
-    campaign_id,
-    race_id,
-    is_recommended
+	campaign_id,
+	race_id,
+	is_recommended
 )
 SELECT
-    18,
-    r.id,
-    TRUE
+	18,
+	r.id,
+	TRUE
 FROM race r
 WHERE LOWER(r.race_name) IN (
-    'human',
-    'dwarf',
-    'tiefling',
-    'aasimar',
-    'elf',
-    'half-elf',
-    'half-orc'
+	'human',
+	'dwarf',
+	'tiefling',
+	'aasimar',
+	'elf',
+	'half-elf',
+	'half-orc'
 )
 
 ON CONFLICT (campaign_id, race_id)
 DO UPDATE SET
-    is_recommended = EXCLUDED.is_recommended;
+	is_recommended = EXCLUDED.is_recommended;
 
 -- Campaign 18: Recommended Mythic Classes
 
 INSERT INTO campaign_class_settings (
-    campaign_id,
-    class_id,
-    is_recommended
+	campaign_id,
+	class_id,
+	is_recommended
 )
 SELECT
-    18,
-    c.id,
-    TRUE
+	18,
+	c.id,
+	TRUE
 FROM classes AS c
 WHERE LOWER(c.class_name) IN (
-    'champion',
-    'trickster',
-    'guardian',
-    'archmage',
-    'hierophant',
-    'marshal'
+	'champion',
+	'trickster',
+	'guardian',
+	'archmage',
+	'hierophant',
+	'marshal'
 )
 ON CONFLICT (campaign_id, class_id)
 DO UPDATE SET
-    is_recommended = EXCLUDED.is_recommended;
+	is_recommended = EXCLUDED.is_recommended;
+
+-- NPC Mass Insert
+BEGIN;
+
+INSERT INTO npc_main (
+	campaign_id,
+	npc_name,
+	active_status_id,
+	race_id,
+	is_identified,
+	is_gendered,
+	is_female,
+	alignment_id
+)
+VALUES
+	(18, 'Areelu Vorlesh', 2, 2, TRUE, TRUE, TRUE, 9),
+	(18, 'Hostilla', 4, 2, TRUE, TRUE, TRUE, 9),
+	(18, 'Jeslyn', 4, 127, TRUE, TRUE, TRUE, 9),
+	(18, 'Minagho', 2, 133, TRUE, TRUE, TRUE, 9),
+	(18, 'Staunton Vhane', 2, 3, TRUE, TRUE, FALSE, 9),
+	(18, 'Joran Vhane', 1, 3, TRUE, TRUE, FALSE, 7),
+	(18, 'Khorramzadeh', 2, 133, TRUE, TRUE, FALSE, 9),
+	(18, 'Aron Kir', 2, 2, TRUE, TRUE, FALSE, 3),
+	(18, 'Kamilo Dann', 2, 2, TRUE, TRUE, TRUE, 1),
+	(18, 'Klarah "Ember" Dragomir', 2, 7, TRUE, TRUE, TRUE, 2),
+	(18, 'Lann', 2, 127, TRUE, TRUE, FALSE, 1),
+	(18, 'Wenduag', 2, 127, TRUE, TRUE, TRUE, 9),
+	(18, 'Nurah Dendiwhar', 2, 6, TRUE, TRUE, TRUE, 2),
+	(18, 'Regill Derenge', 1, 5, TRUE, TRUE, FALSE, 7),
+	(18, 'Sosiel Vaenic', 2, 2, TRUE, TRUE, FALSE, 3),
+	(18, 'Ulbrig Olesk', 2, 2, TRUE, TRUE, FALSE, 3),
+	(18, 'Woljif "Wolly" Jefto', 2, 39, TRUE, TRUE, FALSE, 3),
+	(18, 'Hulrun Shappok', 4, 2, TRUE, TRUE, FALSE, 1),
+	(18, 'Galifrey of Mendev', 2, 2, TRUE, TRUE, TRUE, 1),
+	(18, 'Hand of the Inheritor', 3, 133, TRUE, FALSE, FALSE, 1),
+	(18, 'Aric of Northern Tandak', 3, 2, TRUE, TRUE, FALSE, 10),
+	(18, 'Arles Jhestander', 1, 2, TRUE, TRUE, FALSE, 4),
+	(18, 'Caelda Halse', 3, 27, TRUE, TRUE, TRUE, 1),
+	(18, 'Chaleb Sazomal', 4, 2, TRUE, TRUE, FALSE, 8),
+	(18, 'Sull', 3, 127, TRUE, TRUE, FALSE, 2),
+	(18, 'Opaline', 3, 27, TRUE, TRUE, TRUE, 1),
+	(18, 'Exorius', 1, 133, TRUE, TRUE, FALSE, 9),
+	(18, 'Jestak', 1, 2, TRUE, TRUE, TRUE, 9),
+	(18, 'Liotr Hawkblade', 3, 2, TRUE, TRUE, FALSE, 4),
+	(18, 'Millorn', 3, 3, TRUE, TRUE, FALSE, 9),
+	(18, 'Quednys Orlun', 2, 2, TRUE, TRUE, FALSE, 1),
+	(18, 'Rekarth', 1, 39, FALSE, TRUE, FALSE, 1)
+
+ON CONFLICT (campaign_id, npc_name)
+DO NOTHING;
+
+COMMIT;
+
+-- NPC Gallery Mass Insert
+-- Campaign 18
+-- Main portraits and selected hover portraits
+
+BEGIN;
+
+WITH npc_id AS (
+  SELECT id, npc_name
+  FROM npc_main
+  WHERE campaign_id = 18
+),
+
+gallery_data (
+  npc_name,
+  image_url,
+  is_main,
+  is_hover,
+  hover_visible,
+  is_tall
+) AS (
+  VALUES
+    -- Main Portraits
+    ('Areelu Vorlesh',          '/images/npc/boss-areelu-vorlesh.webp',       TRUE, FALSE, FALSE, TRUE),
+    ('Hostilla',                '/images/npc/boss-hostilla.webp',                  TRUE, FALSE, FALSE, TRUE),
+    ('Jeslyn',                  '/images/npc/boss-jeslyn.webp',                    TRUE, FALSE, FALSE, TRUE),
+    ('Minagho',                 '/images/npc/boss-minagho.webp',                   TRUE, FALSE, FALSE, TRUE),
+    ('Staunton Vhane',          '/images/npc/boss-staunton-vhane.webp',            TRUE, FALSE, FALSE, TRUE),
+    ('Joran Vhane',             '/images/npc/npc-joran-vhane.webp',               TRUE, FALSE, FALSE, TRUE),
+    ('Khorramzadeh',            '/images/npc/boss-storm-kingkhorramzadeh.webp',              TRUE, FALSE, FALSE, TRUE),
+    ('Aron Kir',                '/images/npc/comp-aron-kir.webp',                  TRUE, FALSE, FALSE, TRUE),
+    ('Kamilo Dann',             '/images/npc/comp-kamilo-dann.webp',               TRUE, FALSE, FALSE, TRUE),
+    ('Klarah "Ember" Dragomir', '/images/npc/comp-klarah-ember.webp',     TRUE, FALSE, FALSE, TRUE),
+    ('Lann',                    '/images/npc/comp-mongrel-lann.webp',                      TRUE, FALSE, FALSE, TRUE),
+    ('Wenduag',                 '/images/npc/comp-mongrel-wenduag.webp',      TRUE, FALSE, FALSE, TRUE),
+    ('Nurah Dendiwhar',         '/images/npc/comp-nurah-dendiwhar-flirt.webp',           TRUE, FALSE, FALSE, TRUE),
+    ('Regill Derenge',          '/images/npc/comp-regill-derenge.webp',            TRUE, FALSE, FALSE, TRUE),
+    ('Sosiel Vaenic',           '/images/npc/comp-sosiel-vaenic.webp',             TRUE, FALSE, FALSE, TRUE),
+    ('Ulbrig Olesk',            '/images/npc/comp-ulbrig-olesk.webp',              TRUE, FALSE, FALSE, TRUE),
+    ('Woljif "Wolly" Jefto',    '/images/npc/comp-woljif-wolly-jefto.webp',        TRUE, FALSE, FALSE, TRUE),
+    ('Hulrun Shappok',          '/images/npc/icon-hulrun-shappok.webp',            TRUE, FALSE, FALSE, TRUE),
+    ('Galifrey of Mendev',      '/images/npc/icon-queen-galifrey-full.webp',        TRUE, FALSE, FALSE, TRUE),
+    ('Hand of the Inheritor',   '/images/npc/icon-herald-hand.webp',     TRUE, FALSE, FALSE, TRUE),
+    ('Aric of Northern Tandak', '/images/npc/npc-aric-of.webp',    TRUE, FALSE, FALSE, TRUE),
+    ('Arles Jhestander',        '/images/npc/npc-arles-jhestander.webp',          TRUE, FALSE, FALSE, TRUE),
+    ('Caelda Halse',            '/images/npc/npc-caelda-halse.webp',              TRUE, FALSE, FALSE, TRUE),
+    ('Chaleb Sazomal',          '/images/npc/npc-chaleb-sazomal.webp',            TRUE, FALSE, FALSE, TRUE),
+    ('Sull',                    '/images/npc/npc-chief-sull.webp',                      TRUE, FALSE, FALSE, TRUE),
+    ('Opaline',                 '/images/npc/npc-handmaiden-opaline.webp',                   TRUE, FALSE, FALSE, TRUE),
+    ('Exorius',                 '/images/npc/npc-incubus-exorius.webp',                   TRUE, FALSE, FALSE, TRUE),
+    ('Jestak',                  '/images/npc/npc-jestak.webp',                    TRUE, FALSE, FALSE, TRUE),
+    ('Liotr Hawkblade',         '/images/npc/npc-liotr-hawkblade-full.webp',           TRUE, FALSE, FALSE, TRUE),
+    ('Millorn',                 '/images/npc/npc-mad-millorn.webp',                   TRUE, FALSE, FALSE, TRUE),
+    ('Quednys Orlun',           '/images/npc/npc-quednys-orlun.webp',             TRUE, FALSE, FALSE, TRUE),
+    ('Rekarth',                 '/images/npc/npc-theifling-rekarth.webp',                   TRUE, FALSE, FALSE, TRUE),
+
+    -- Secondary Hover Portraits
+    -- Verify these three filenames before running.
+    ('Nurah Dendiwhar',         '/images/npc/nurah-dendiwhar-full.webp',     FALSE, FALSE, FALSE, TRUE),
+    ('Ulbrig Olesk',            '/images/monster/monster-griffon.webp',        FALSE, TRUE, TRUE, TRUE),
+    ('Liotr Hawkblade',         '/images/npc/npc-liotr-hawkblade-half.webp',     FALSE, TRUE, TRUE, TRUE)
+)
+
+INSERT INTO npc_gallery (
+  npc_id,
+  image_url,
+  alt,
+  is_main,
+  is_hover,
+  hover_visible,
+  is_tall
+)
+
+SELECT
+  n.id,
+  gd.image_url,
+  n.npc_name,
+  gd.is_main,
+  gd.is_hover,
+  gd.hover_visible,
+  gd.is_tall
+
+FROM gallery_data AS gd
+
+INNER JOIN npc_id AS n
+  ON gd.npc_name = n.npc_name
+
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM npc_gallery AS g
+  WHERE g.npc_id = n.id
+    AND (
+      g.image_url = gd.image_url
+      OR (gd.is_main = TRUE AND g.is_main = TRUE)
+      OR (gd.is_hover = TRUE AND g.is_hover = TRUE)
+    )
+);
+
+COMMIT;
